@@ -1,6 +1,6 @@
 name: Error
 description: Algo se ve mal, no funciona o no es como en la realidad
-labels: [error]
+labels: [bug]
 body:
   - type: input
     id: lugar

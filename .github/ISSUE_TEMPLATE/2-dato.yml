@@ -1,6 +1,6 @@
 name: Dato o foto
 description: Medidas, planos, señales, horarios o fotos propias
-labels: [dato]
+labels: [data]
 body:
   - type: input
     id: tema

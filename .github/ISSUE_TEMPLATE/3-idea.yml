@@ -1,6 +1,6 @@
 name: Idea
 description: Algo nuevo que te gustaría ver, o un trabajo que querés hacer vos
-labels: [idea]
+labels: [enhancement]
 body:
   - type: textarea
     id: idea
