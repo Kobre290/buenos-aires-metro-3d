@@ -1,0 +1,37 @@
+name: Dato o foto
+description: Medidas, planos, señales, horarios o fotos propias
+labels: [dato]
+body:
+  - type: input
+    id: tema
+    attributes:
+      label: ¿De qué es?
+      placeholder: "Bogie de La Brugeoise / Estación Puán / Señal de salida de Perú"
+    validations:
+      required: true
+  - type: textarea
+    id: dato
+    attributes:
+      label: El dato o las fotos
+      description: Las fotos se arrastran acá. Quedan públicas.
+    validations:
+      required: true
+  - type: textarea
+    id: fuente
+    attributes:
+      label: ¿De dónde sale?
+      description: Medición propia, libro, documento o enlace. Si es a ojo, decilo. En las fotos, la fecha aproximada.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permiso
+    attributes:
+      label: Permiso
+      options:
+        - label: Es mío o tiene una licencia libre, y acepto que se use y se comparta con la licencia CC BY-SA 4.0 o la que indiqué arriba.
+          required: true
+  - type: input
+    id: credito
+    attributes:
+      label: ¿Con qué nombre querés figurar?
+      description: Dejalo vacío si preferís no aparecer.

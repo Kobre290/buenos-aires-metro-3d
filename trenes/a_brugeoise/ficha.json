@@ -1,0 +1,39 @@
+{
+  "id": "SBA_BRUGEOISE",
+  "nombre": "La Brugeoise - Línea A",
+  "descripcion": "Coche La Brugeoise de la línea A de Buenos Aires, con la reforma de 1926 y el esquema azul, amarillo y gris.",
+  "numero": "16",
+  "largo_m": 16.38,
+  "ancho_m": 2.6,
+  "alto_m": 3.8,
+  "trocha_m": 1.435,
+  "entre_bogies_m": 10.3,
+  "empate_bogie_m": 2.1,
+  "radio_rueda_m": 0.39,
+  "altura_enganche_m": 0.6,
+  "presupuesto_triangulos": [160000, 25000, 800],
+  "estimados": ["entre_bogies_m", "empate_bogie_m", "radio_rueda_m", "altura_enganche_m", "fuerza_kN", "freno_kN", "davis", "pasajeros"],
+  "vistas": {
+    "pasajero": {"posicion": [0.0, 2.45, -2.9], "limite": [60, 360, 0], "direccion": [0, 0, 0]},
+    "cabina": {"posicion": [-0.72, 2.45, 6.75], "limite": [60, 180, 0], "direccion": [14, 0, 0]}
+  },
+  "simulacion": {
+    "provisorio": true,
+    "motor": true,
+    "masa_t": 27,
+    "pasajeros": 100,
+    "ejes_motores": 2,
+    "potencia_kW": 172,
+    "fuerza_kN": 30,
+    "velocidad_max_kmh": 50,
+    "freno_kN": 27,
+    "puertas_s": 2,
+    "davis": {"a_N": 700, "b_Nsm": 20, "c_Ns2m2": 5}
+  },
+  "formacion": [
+    {"vehiculo": "SBA_BRUGEOISE"},
+    {"vehiculo": "SBA_BRUGEOISE"},
+    {"vehiculo": "SBA_BRUGEOISE"},
+    {"vehiculo": "SBA_BRUGEOISE", "girado": true}
+  ]
+}

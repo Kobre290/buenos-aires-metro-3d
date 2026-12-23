@@ -1,0 +1,20 @@
+name: Idea
+description: Algo nuevo que te gustaría ver, o un trabajo que querés hacer vos
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Qué proponés?
+    validations:
+      required: true
+  - type: dropdown
+    id: quien
+    attributes:
+      label: ¿Lo querés hacer vos?
+      options:
+        - "Sí"
+        - "Sí, con ayuda"
+        - "No, solo lo propongo"
+    validations:
+      required: true

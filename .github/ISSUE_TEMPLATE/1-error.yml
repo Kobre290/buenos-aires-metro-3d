@@ -1,0 +1,38 @@
+name: Error
+description: Algo se ve mal, no funciona o no es como en la realidad
+labels: [error]
+body:
+  - type: input
+    id: lugar
+    attributes:
+      label: ¿Dónde pasa?
+      placeholder: "Estación Lima, hacia San Pedrito"
+    validations:
+      required: true
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasa y qué esperabas?
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: ¿Cómo se repite?
+      description: Recorrido, tren y qué hiciste antes.
+  - type: textarea
+    id: captura
+    attributes:
+      label: Capturas
+      description: Arrastrá las imágenes acá.
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro de Open Rails
+      description: Si el juego se cerró o no abre, pegá la parte con el error de OpenRailsLog.txt, que suele quedar en el Escritorio. Antes, borrá tu nombre de usuario si aparece en las rutas de los archivos.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Open Rails
+      placeholder: "1.6.1"

@@ -1,0 +1,8 @@
+# Generado: se rehace con herramientas/construir.py y construir_ruta.py
+build/
+__pycache__/
+*.blend1
+*.blend2
+trenes/a_brugeoise/modelo/*.blend
+trenes/a_brugeoise/texturas/*.png
+

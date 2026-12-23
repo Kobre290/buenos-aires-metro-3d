@@ -1,0 +1,1526 @@
+{
+ "AdvertSchool": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "TrainCar_AdvertSchool.png"
+ },
+ "AdvertSchoolRuben": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "TrainCar_AdvertSchoolRuben.png"
+ },
+ "AdvertSleep": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "TrainCar_AdvertSleep.png"
+ },
+ "AdvertSleepRuben": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "TrainCar_AdvertSleepRuben.png"
+ },
+ "AdvertTea": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "TrainCar_AdvertTea.png"
+ },
+ "AdvertTeaRuben": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "TrainCar_AdvertTeaRuben.png"
+ },
+ "Bronze": {
+  "color": [
+   0.7254902,
+   0.5411765,
+   0.3137255,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   2.0,
+   2.0
+  ],
+  "textura": "TrainCar_Metal.png"
+ },
+ "FloorRed": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Floor.png"
+ },
+ "Glass": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "TrainCar_Glass.png"
+ },
+ "HeadlampGlass": {
+  "color": [
+   1.0,
+   0.78,
+   0.42,
+   1.0
+  ],
+  "emision": [
+   2.6,
+   1.55,
+   0.48
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "LampGlass": {
+  "color": [
+   0.41568628,
+   0.3529412,
+   0.28235295,
+   1.0
+  ],
+  "emision": [
+   2.4,
+   1.6800001,
+   0.912
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "Leather": {
+  "color": [
+   0.16470589,
+   0.09019608,
+   0.0627451,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "Mirror": {
+  "color": [
+   0.92941177,
+   0.91764706,
+   0.8862745,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "PaintBlue": {
+  "color": [
+   0.101960786,
+   0.14117648,
+   0.34509805,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Paint.png"
+ },
+ "PaintCream": {
+  "color": [
+   0.8862745,
+   0.8235294,
+   0.6509804,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Paint.png"
+ },
+ "PaintGray": {
+  "color": [
+   0.7058824,
+   0.72156864,
+   0.7372549,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Paint.png"
+ },
+ "PaintStripe": {
+  "color": [
+   0.8784314,
+   0.627451,
+   0.0627451,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Paint.png"
+ },
+ "PaintYellow": {
+  "color": [
+   0.78431374,
+   0.5686275,
+   0.18039216,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Paint.png"
+ },
+ "PdmBallast": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_Ballast.png"
+ },
+ "PdmBufferRed": {
+  "color": [
+   0.65882355,
+   0.14901961,
+   0.11372549,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_PaintSmooth.png"
+ },
+ "PdmBufferStripes": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_BufferStripes.png"
+ },
+ "PdmCeiling": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_CeilingWhite.png"
+ },
+ "PdmColumnTeal": {
+  "color": [
+   0.44705883,
+   0.7137255,
+   0.6862745,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_ColumnPaint.png"
+ },
+ "PdmConcrete": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_ConcreteDark.png"
+ },
+ "PdmEdgeYellow": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_EdgeYellow.png"
+ },
+ "PdmFloorRed": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_FloorRed.png"
+ },
+ "PdmGlassDark": {
+  "color": [
+   0.101960786,
+   0.11764706,
+   0.13333334,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_LightGlass.png"
+ },
+ "PdmLampGreen": {
+  "color": [
+   0.16470589,
+   0.41568628,
+   0.2509804,
+   1.0
+  ],
+  "emision": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_LightGlass.png"
+ },
+ "PdmLampRed": {
+  "color": [
+   1.0,
+   0.1882353,
+   0.1254902,
+   1.0
+  ],
+  "emision": [
+   3.0,
+   0.25,
+   0.12
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_LightGlass.png"
+ },
+ "PdmLightTube": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": [
+   2.2,
+   2.4,
+   2.6
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_LightGlass.png"
+ },
+ "PdmMetalDark": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_MetalDark.png"
+ },
+ "PdmNotices": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_Notices.png"
+ },
+ "PdmPipeRed": {
+  "color": [
+   0.6313726,
+   0.16862746,
+   0.12156863,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_PaintSmooth.png"
+ },
+ "PdmPosters": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_Posters.png"
+ },
+ "PdmRail": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_MetalDark.png"
+ },
+ "PdmShutter": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_Shutter.png"
+ },
+ "PdmSignEstacion": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": [
+   1.3,
+   1.3,
+   1.25
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_SignEstacion.png"
+ },
+ "PdmSignNoSale": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": [
+   1.3,
+   1.3,
+   1.25
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_SignNoSale.png"
+ },
+ "PdmSignPrimeraJunta": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": [
+   1.3,
+   1.3,
+   1.25
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_SignPrimeraJunta.png"
+ },
+ "PdmSignVia1": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": [
+   1.3,
+   1.3,
+   1.25
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_SignVia1.png"
+ },
+ "PdmSleeper": {
+  "color": [
+   0.41568628,
+   0.3529412,
+   0.30588236,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_BenchWood.png"
+ },
+ "PdmSoot": {
+  "color": [
+   0.43137255,
+   0.41568628,
+   0.4,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_ConcreteDark.png"
+ },
+ "PdmSteel": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_Steel.png"
+ },
+ "PdmStone": {
+  "color": [
+   0.84705883,
+   0.83137256,
+   0.8,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_PlatformFloor.png"
+ },
+ "PdmTileWhite": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_TileWhite.png"
+ },
+ "PdmTrimTeal": {
+  "color": [
+   0.29803923,
+   0.5568628,
+   0.53333336,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_FriezeTile.png"
+ },
+ "PdmWood": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "PlazaDeMayo_BenchWood.png"
+ },
+ "RingWhite": {
+  "color": [
+   0.84705883,
+   0.8117647,
+   0.72156864,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "Rubber": {
+  "color": [
+   0.05,
+   0.05,
+   0.05,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "StationBayPanel": {
+  "color": [
+   0.95,
+   0.93,
+   0.88,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_BayPanel.png"
+ },
+ "StationCeiling": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_CeilingCream.png"
+ },
+ "StationColumnAcoyte": {
+  "color": [
+   0.44,
+   0.5,
+   0.48,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnAlberti": {
+  "color": [
+   0.25,
+   0.15,
+   0.09,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnCastroBarros": {
+  "color": [
+   0.24,
+   0.27,
+   0.11,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnCongreso": {
+  "color": [
+   0.4,
+   0.12,
+   0.15,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnLima": {
+  "color": [
+   0.44,
+   0.47,
+   0.48,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnLoria": {
+  "color": [
+   0.52,
+   0.57,
+   0.54,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnPeru": {
+  "color": [
+   0.33,
+   0.12,
+   0.09,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnPiedras": {
+  "color": [
+   0.09,
+   0.24,
+   0.14,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnPlazaMiserere": {
+  "color": [
+   0.11,
+   0.24,
+   0.16,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnPrimeraJunta": {
+  "color": [
+   0.44,
+   0.15,
+   0.33,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnRioDeJaneiro": {
+  "color": [
+   0.17,
+   0.36,
+   0.22,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationColumnSaenzPena": {
+  "color": [
+   0.09,
+   0.13,
+   0.3,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ColumnPaint.png"
+ },
+ "StationConcrete": {
+  "color": [
+   0.9,
+   0.9,
+   0.9,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_ConcreteDark.png"
+ },
+ "StationEdgeYellow": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_EdgeYellow.png"
+ },
+ "StationFloor": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_PlatformFloor.png"
+ },
+ "StationFriezeAcoyte": {
+  "color": [
+   0.08,
+   0.16,
+   0.36,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezeAlberti": {
+  "color": [
+   0.27,
+   0.16,
+   0.1,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezeCastroBarros": {
+  "color": [
+   0.26,
+   0.29,
+   0.12,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezeCongreso": {
+  "color": [
+   0.42,
+   0.12,
+   0.15,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezeLima": {
+  "color": [
+   0.46,
+   0.49,
+   0.5,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezeLoria": {
+  "color": [
+   0.8,
+   0.4,
+   0.12,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezePeru": {
+  "color": [
+   0.38,
+   0.13,
+   0.09,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezePiedras": {
+  "color": [
+   0.1,
+   0.26,
+   0.15,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezePlazaMiserere": {
+  "color": [
+   0.14,
+   0.24,
+   0.42,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezePrimeraJunta": {
+  "color": [
+   0.48,
+   0.16,
+   0.36,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezeRioDeJaneiro": {
+  "color": [
+   0.19,
+   0.39,
+   0.24,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationFriezeSaenzPena": {
+  "color": [
+   0.1,
+   0.14,
+   0.32,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_FriezeTile.png"
+ },
+ "StationLightGlass": {
+  "color": [
+   1.0,
+   0.98,
+   0.92,
+   1.0
+  ],
+  "emision": [
+   2.4,
+   2.3,
+   2.0
+  ],
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_LightGlass.png"
+ },
+ "StationMetalDark": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_MetalDark.png"
+ },
+ "StationSignAcoyte": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignAcoyte.png"
+ },
+ "StationSignAlberti": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignAlberti.png"
+ },
+ "StationSignCastroBarros": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignCastroBarros.png"
+ },
+ "StationSignCongreso": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignCongreso.png"
+ },
+ "StationSignLima": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignLima.png"
+ },
+ "StationSignLoria": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignLoria.png"
+ },
+ "StationSignPeru": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignPeru.png"
+ },
+ "StationSignPiedras": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignPiedras.png"
+ },
+ "StationSignPlazaMiserere": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignPlazaMiserere.png"
+ },
+ "StationSignPrimeraJunta": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignPrimeraJunta.png"
+ },
+ "StationSignRioDeJaneiro": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignRioDeJaneiro.png"
+ },
+ "StationSignSaenzPena": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignSaenzPena.png"
+ },
+ "StationSignSarmiento": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_SignSarmiento.png"
+ },
+ "StationTileWhite": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_TileWhite.png"
+ },
+ "StationWood": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Station_BenchWood.png"
+ },
+ "Steel": {
+  "color": [
+   0.78431374,
+   0.7764706,
+   0.7529412,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   2.0,
+   2.0
+  ],
+  "textura": "TrainCar_Metal.png"
+ },
+ "TunnelCable": {
+  "color": [
+   0.05,
+   0.05,
+   0.05,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "TunnelConcrete": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Tunnel_Concrete.png"
+ },
+ "TunnelGround": {
+  "color": [
+   0.42,
+   0.38,
+   0.34,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": "Tunnel_Concrete.png"
+ },
+ "TunnelLamp": {
+  "color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "TunnelRail": {
+  "color": [
+   0.45,
+   0.38,
+   0.33,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "TunnelSteel": {
+  "color": [
+   0.22,
+   0.25,
+   0.22,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   1.0,
+   1.0
+  ],
+  "textura": null
+ },
+ "UnderframeIron": {
+  "color": [
+   0.085,
+   0.085,
+   0.095,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   4.0,
+   4.0
+  ],
+  "textura": "TrainCar_Metal.png"
+ },
+ "WoodDark": {
+  "color": [
+   0.65882355,
+   0.5411765,
+   0.36078432,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Wood.png"
+ },
+ "WoodPanel": {
+  "color": [
+   0.9019608,
+   0.76862746,
+   0.53333336,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Wood.png"
+ },
+ "WoodSlat": {
+  "color": [
+   1.0,
+   0.9411765,
+   0.8,
+   1.0
+  ],
+  "emision": null,
+  "mosaico": [
+   0.5,
+   0.5
+  ],
+  "textura": "TrainCar_Wood.png"
+ }
+}
