@@ -248,8 +248,8 @@ def _recorrido(carpeta, d, red, mundo, y, r):
 
 def _fijos(carpeta, d, mundo, base):
     """base: carpeta que contiene GLOBAL y ROUTES."""
-    x, z = mundo(d.PLAZA["x"], d.PLAZA["y"])[2:]
-    tx, tz = mundo(d.PLAZA["x"], d.PLAZA["y"])[:2]
+    eje = d.ESTACIONES[0]["eje"]
+    tx, tz, x, z = mundo(eje["x"], eje["y"])
     climas = "".join(f"\t\t{e}{c} ( subte.env )\n" for e in ("Spring", "Summer", "Autumn", "Winter")
                      for c in ("Clear", "Rain", "Snow"))
     escribir(os.path.join(carpeta, f"{d.ID}.trk"), "r1", f"""Tr_RouteFile (

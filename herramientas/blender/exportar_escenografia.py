@@ -19,7 +19,7 @@ origen, destino, temporal, grupo, total, *solo = sys.argv[sys.argv.index("--") +
 # Los generadores dibujan letras en un archivo temporal de nombre fijo: cada proceso necesita su carpeta.
 tempfile.tempdir = os.path.join(temporal, "tmp_" + grupo)
 os.makedirs(tempfile.tempdir, exist_ok=True)
-sys.path[:0] = [AQUI, os.path.dirname(AQUI), origen]
+sys.path[:0] = [AQUI, os.path.dirname(AQUI), origen, os.path.join(os.path.dirname(origen), "comun")]
 from ruta.trazado import Via  # noqa: E402
 from sba import escena, exportador, texturas, unity, via  # noqa: E402
 

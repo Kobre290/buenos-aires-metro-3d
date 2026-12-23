@@ -64,7 +64,7 @@ def main(nombre, con_formas=True, solo=None):
     origen = os.path.join(RAIZ, "rutas", nombre)
     if not os.path.exists(os.path.join(origen, "definicion.py")):
         sys.exit(f"No existe rutas/{nombre}/definicion.py")
-    sys.path.insert(0, origen)
+    sys.path[:0] = [origen, os.path.join(RAIZ, "rutas", "comun")]
     d = importlib.import_module("definicion")
     final = os.path.join(RAIZ, "build", "ROUTES", d.ID)
     temporal = os.path.join(RAIZ, "build", "tmp", d.ID)

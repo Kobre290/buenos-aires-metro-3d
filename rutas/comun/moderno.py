@@ -6,9 +6,10 @@ import os
 
 import numpy as np
 
+import definicion as linea
 from sba import texturas, unity
 
-AZUL = (0.09, 0.40, 0.70)
+AZUL = linea.COLOR   # color de la línea en los carteles
 
 class Pintor:
     def __init__(self, carpeta, estacion):
@@ -80,10 +81,10 @@ class Pintor:
         guia[:, np.arange(n) % 32 < 12] *= 0.88
         self._material("MGuia", guia)
         self._material("MPisoGris", self._placas(256, 2, 2, (0.50, 0.49, 0.46), 0.85, az))                 # 1,2 m: losetas de 60 cm
-        for clave, destino in (("1", "SAN PEDRITO"), ("2", "PLAZA DE MAYO")):
+        for clave, destino in ((k, v.upper()) for k, v in linea.DESTINOS.items()):
             img = self._liso(512, 256, (0.015, 0.015, 0.02))
             img[206:, :] = AZUL
-            self._escribir(img, "LÍNEA A", 0.5, 0.89, 0.11, (1, 1, 1), 0.6, 1)
+            self._escribir(img, "LÍNEA " + linea.LETRA, 0.5, 0.89, 0.11, (1, 1, 1), 0.6, 1)
             self._escribir(img, destino, 0.5, 0.58, 0.19, (1.0, 0.62, 0.08), 0.9, 1)
             self._escribir(img, "2 min  ·  6 min", 0.5, 0.24, 0.17, (1.0, 0.62, 0.08), 0.85, 1)
             self._material("MPantalla" + clave, img, emite=True)
@@ -121,7 +122,7 @@ class Pintor:
         img[166:] = np.array(AZUL, np.float32) * 0.75
         self._escribir(img, nombre, 0.5, 0.48, 0.46, (1, 1, 1), 0.86, 3)
         self._material("MCartel" + ident, img, emite=True)
-        for clave, destino in (("1", "Trenes a San Pedrito"), ("2", "Trenes a Plaza de Mayo")):
+        for clave, destino in ((k, "Trenes a " + v) for k, v in linea.DESTINOS.items()):
             img = self._liso(512, 256, AZUL)
             img[:104] = (0.13, 0.14, 0.16)
             self._escribir(img, nombre, 0.5, 0.70, 0.27, (1, 1, 1), 0.88, 3)

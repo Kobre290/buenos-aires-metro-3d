@@ -14,7 +14,7 @@ import bpy
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 origen, temporal, salida, *tomas = sys.argv[sys.argv.index("--") + 1:]
-sys.path[:0] = [AQUI, os.path.dirname(AQUI), origen]
+sys.path[:0] = [AQUI, os.path.dirname(AQUI), origen, os.path.join(os.path.dirname(origen), "comun")]
 import definicion as d  # noqa: E402
 from ruta.trazado import Via  # noqa: E402
 from sba import exportador  # noqa: E402

@@ -8,6 +8,7 @@ import json
 import math
 import os
 
+from planta import anden, cruce, eje, en_eje, fuera_del_anden, limpiar, paralela, proyectar, x_via
 from ruta.red import con_radios
 
 ID = "SBA_LINEA_A"
@@ -19,6 +20,9 @@ ALTURA_CATENARIA = 3.80  # sobre el riel; elegida para librar los 3,54 m del coc
 TENSION = 1500
 PRINCIPALES = ("VIA1", "VIA2")
 SENAL = "sba_senal"
+LETRA, COLOR = "A", (0.09, 0.40, 0.70)
+DESTINOS = {"1": "San Pedrito", "2": "Plaza de Mayo"}   # hacia dónde va cada vía
+QUIEBRES = [(500.0, 60.0), (-3700.0, -190.0), (-9900.0, -2900.0)]   # eje simplificado de la línea, para la envolvente negra
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos", "osm_linea_a.json"), encoding="utf-8") as _f:
     _osm = json.load(_f)
@@ -27,31 +31,11 @@ VIA_MUERTA = 1.95        # del eje a cada vía de maniobras de Primera Junta
 VIA = 1.80               # del eje a cada vía donde van juntas (OSM: entre 3,0 y 4,2 m entre vías; se unifica en 3,6)
 
 
-def en_eje(eje, derecha, adelante):
-    s, c = math.sin(eje["rumbo"]), math.cos(eje["rumbo"])
-    return eje["x"] + derecha * c + adelante * s, eje["y"] - derecha * s + adelante * c
-
-
-def _eje(a, b):
-    return {"x": a[0], "y": a[1], "rumbo": math.atan2(b[0] - a[0], b[1] - a[1])}
-
-
-def _proyectar(p, linea):
-    """Punto de la poligonal más cercano a p."""
-    mejor = (1e9, None)
-    for a, b in zip(linea, linea[1:]):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
-        q = (a[0] + t * dx, a[1] + t * dy)
-        mejor = min(mejor, (math.dist(p, q), q))
-    return mejor[1]
-
-
 def _medio(desde, hasta):
     """Eje entre las dos vías, sobre los vértices de la vía 1."""
     r = []
     for p in O1[desde:hasta + 1]:
-        q = _proyectar(p, O2)
+        q = proyectar(p, O2)
         r.append(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2))
     return r
 
@@ -61,7 +45,7 @@ def _medio(desde, hasta):
 # doble: dos andenes entre las vías principales, con dos vías de maniobras en el medio (Primera Junta).
 # miserere: nave única; "x" da la posición de cada vía principal. Medidas sobre OSM.
 ESTACIONES = [
-    {"id": "PlazaDeMayo", "nombre": "Plaza de Mayo", "tipo": "isla", "largo": 85.0, "via": 4.52},
+    {"id": "PlazaDeMayo", "nombre": "Plaza de Mayo", "tipo": "isla", "origen": True, "largo": 85.0, "via": 4.52},
     {"id": "Peru", "nombre": "Perú", "tipo": "lateral", "centro": (-189.0, -9.0), "largo": 110.0},
     {"id": "Piedras", "nombre": "Piedras", "tipo": "lateral", "centro": (-553.5, -38.0), "largo": 95.0},
     {"id": "Lima", "nombre": "Lima", "tipo": "lateral", "centro": (-933.5, -69.0), "largo": 95.0},
@@ -84,20 +68,15 @@ ESTACIONES = [
 E = {e["id"]: e for e in ESTACIONES}
 
 
-def x_via(e, via):
-    """Posición de una vía principal respecto del eje de la estación: positiva hacia la derecha (norte)."""
-    return e["x"][via] if "x" in e else (-1 if via == "VIA1" else 1) * e.get("via", VIA)
-
-
 def _enderezar(eje, estaciones, extra=12.0):
     """Reemplaza los vértices dentro de cada andén por una recta a lo largo de la estación."""
     for e in estaciones:
-        c = _proyectar(e["centro"], eje)
+        c = proyectar(e["centro"], eje)
         m = e["largo"] / 2 + extra
         antes = min((p for p in eje if p[0] > c[0]), key=lambda p: math.dist(p, c))
         # Rumbo medio de la línea a lo largo del andén.
         i = eje.index(antes)
-        a = _proyectar((c[0] + (antes[0] - c[0]) * m / max(m, math.dist(antes, c)), c[1] + (antes[1] - c[1]) * m / max(m, math.dist(antes, c))), eje)
+        a = proyectar((c[0] + (antes[0] - c[0]) * m / max(m, math.dist(antes, c)), c[1] + (antes[1] - c[1]) * m / max(m, math.dist(antes, c))), eje)
         sig = eje[i + 1] if math.dist(eje[i + 1], c) > 5 else eje[i + 2]
         b = (c[0] + (sig[0] - c[0]) * m / math.dist(sig, c), c[1] + (sig[1] - c[1]) * m / math.dist(sig, c))
         e["eje"] = {"x": c[0], "y": c[1], "rumbo": math.atan2(b[0] - a[0], b[1] - a[1])}
@@ -107,32 +86,9 @@ def _enderezar(eje, estaciones, extra=12.0):
     return eje
 
 
-def _paralela(eje, d):
-    """Vértices desplazados d a la derecha, con radios concéntricos."""
-    v = con_radios(eje)
-    r = []
-    for i, p in enumerate(v):
-        a, c = v[max(i - 1, 0)], v[min(i + 1, len(v) - 1)]
-        h1 = math.atan2(p[0] - a[0], p[1] - a[1]) if i else math.atan2(c[0] - p[0], c[1] - p[1])
-        h2 = math.atan2(c[0] - p[0], c[1] - p[1]) if i < len(v) - 1 else h1
-        giro = (h2 - h1 + math.pi) % (2 * math.pi) - math.pi
-        h, k = h1 + giro / 2, d / math.cos(giro / 2)
-        q = (p[0] + k * math.cos(h), p[1] - k * math.sin(h))
-        if len(p) > 2 and p[2]:
-            q += (p[2] - math.copysign(d, giro) if giro > 0 else p[2] + d,)
-        r.append(q)
-    return r
-
-
 # Eje del andén isla de Plaza de Mayo, desde los paragolpes hacia Perú (el origen es el comienzo, no el centro).
-PLAZA = _eje((161.2, -40.8), (77.5, -25.5))
+PLAZA = eje((161.2, -40.8), (77.5, -25.5))
 E["PlazaDeMayo"]["eje"] = PLAZA
-
-def _cruce(p, h1, q, h2):
-    """Intersección de dos rectas dadas por punto y rumbo."""
-    ux, uy, vx, vy = math.sin(h1), math.cos(h1), math.sin(h2), math.cos(h2)
-    t = ((q[0] - p[0]) * vy - (q[1] - p[1]) * vx) / (ux * vy - uy * vx)
-    return p[0] + t * ux, p[1] + t * uy
 
 
 def _curva_s(eje):
@@ -140,7 +96,7 @@ def _curva_s(eje):
     c = lambda x: min(eje, key=lambda p: abs(p[0] - x))
     h = lambda p, q: math.atan2(q[0] - p[0], q[1] - p[1])
     p1, p2, p3, p4, p5, p6 = (c(x) for x in (-1351, -1379, -1410, -1437, -1454, -1652))
-    return [p for p in eje if p[0] > -1375] + [_cruce(p1, h(p1, p2), p3, h(p3, p4)), _cruce(p3, h(p3, p4), p5, h(p5, p6))] + \
+    return [p for p in eje if p[0] > -1375] + [cruce(p1, h(p1, p2), p3, h(p3, p4)), cruce(p3, h(p3, p4), p5, h(p5, p6))] + \
         [p for p in eje if p[0] < -1500]
 
 
@@ -150,36 +106,14 @@ _centro2 = _enderezar(_medio(56, 72), [E[k] for k in ("Loria", "CastroBarros", "
 _centro3 = _enderezar(_medio(83, 97), [E[k] for k in ("Puan", "Carabobo", "SanJoseDeFlores")])
 for _k in ("PrimeraJunta", "SanPedrito"):
     _c = E[_k]["centro"]
-    _a = _proyectar((_c[0] + 60, _c[1] + 30), O1)
-    _b = _proyectar((_c[0] - 60, _c[1] - 25), O1)
+    _a = proyectar((_c[0] + 60, _c[1] + 30), O1)
+    _b = proyectar((_c[0] - 60, _c[1] - 25), O1)
     E[_k]["eje"] = {"x": _c[0], "y": _c[1], "rumbo": math.atan2(_b[0] - _a[0], _b[1] - _a[1])}
 E["SanPedrito"]["eje"]["rumbo"] = math.atan2(-9025.8 + 8929.7, -2499.1 + 2469.6)  # borde del andén en OSM
 
 
 # Plaza Miserere: rumbo común a las dos vías, entre los de OSM.
-E["PlazaMiserere"]["eje"] = {"x": -3100.0, "y": -140.0, "rumbo": _eje((-3054, -179), (-3160, -129))["rumbo"]}
-
-
-def _fuera_del_anden(v, via):
-    """Achica las curvas que empezarían dentro de un andén: ahí la vía tiene que ser recta."""
-    rectas = []
-    for e in ESTACIONES:
-        eje = e["eje"]
-        inicio, fin = (0, e["largo"]) if e["id"] == "PlazaDeMayo" else (-e["largo"] / 2, e["largo"] / 2)
-        rectas.append((eje, x_via(e, via), inicio, fin))
-    r = [v[0]]
-    for a, b, c in zip(v, v[1:], v[2:]):
-        giro = abs((math.atan2(c[0] - b[0], c[1] - b[1]) - math.atan2(b[0] - a[0], b[1] - a[1]) + math.pi) % (2 * math.pi) - math.pi)
-        radio = b[2]
-        for eje, x, inicio, fin in rectas:
-            dx, dy = b[0] - eje["x"], b[1] - eje["y"]
-            s, k = math.sin(eje["rumbo"]), math.cos(eje["rumbo"])
-            lateral, largo = dx * k - dy * s - x, dx * s + dy * k
-            afuera = max(inicio - largo, largo - fin)
-            if abs(lateral) < 1 and 0 < afuera < 80 and giro > 1e-6:
-                radio = min(radio, afuera / math.tan(giro / 2))
-        r.append((b[0], b[1], radio))
-    return r + [v[-1]]
+E["PlazaMiserere"]["eje"] = {"x": -3100.0, "y": -140.0, "rumbo": eje((-3054, -179), (-3160, -129))["rumbo"]}
 
 
 def _andar(lado):
@@ -187,8 +121,8 @@ def _andar(lado):
     osm = O1 if lado < 0 else O2
     pj, sp = E["PrimeraJunta"], E["SanPedrito"]
     v = [en_eje(PLAZA, lado * 4.52, 0.2)]
-    c1, c2, c3 = (_paralela(c, lado * VIA) for c in (_centro1, _centro2, _centro3))
-    plaza = [_cruce(v[0], PLAZA["rumbo"], c1[0], E["Peru"]["eje"]["rumbo"])] if lado < 0 else \
+    c1, c2, c3 = (paralela(c, lado * VIA) for c in (_centro1, _centro2, _centro3))
+    plaza = [cruce(v[0], PLAZA["rumbo"], c1[0], E["Peru"]["eje"]["rumbo"])] if lado < 0 else \
         [en_eje(PLAZA, 4.52, 95.0), (22.0, -12.6), (-62.0, 2.3)]
     v += plaza + (c1[1:] if lado < 0 else c1)
     libres = [tuple(p) for p in (osm[31:55] if lado < 0 else osm[35:54])]
@@ -203,36 +137,20 @@ def _andar(lado):
     m = sp["largo"] / 2 + 12
     v += [en_eje(sp["eje"], lado * sp["via"], -m), en_eje(sp["eje"], lado * sp["via"], m + 50)]
     # con_radios recalcula los radios; los puntos ya son concéntricos.
-    return _fuera_del_anden(con_radios(_limpiar(v)), "VIA1" if lado < 0 else "VIA2")
-
-
-def _limpiar(v):
-    """Quita vértices pegados y casi alineados."""
-    r = [v[0]]
-    for i in range(1, len(v) - 1):
-        if math.dist(r[-1][:2], v[i][:2]) > 2.0:
-            r.append(v[i])
-    return r + [v[-1]]
+    return fuera_del_anden(con_radios(limpiar(v)), "VIA1" if lado < 0 else "VIA2", ESTACIONES)
 
 
 def vias():
     return [("VIA1", _andar(-1)), ("VIA2", _andar(1))]
 
 
-def _anden(e, via, nombre, lado):
-    """Andén sobre una vía. lado: de qué costado queda, mirando hacia San Pedrito."""
-    inicio = 0.5 if e["id"] == "PlazaDeMayo" else -e["largo"] / 2 + 0.5
-    return {"via": via, "eje": e["eje"], "x": x_via(e, via), "desde": inicio, "hasta": inicio + e["largo"] - 1,
-            "estacion": e["nombre"], "nombre": nombre, "lado": lado}
-
-
 ANDENES = []
 for _e in ESTACIONES:
     _t = _e["tipo"]
     if _t != "norte":
-        ANDENES.append(_anden(_e, "VIA1", _e["nombre"] + " (a San Pedrito)", "derecha" if _t in ("isla", "doble", "miserere") else "izquierda"))
+        ANDENES.append(anden(_e, "VIA1", _e["nombre"] + " (a San Pedrito)", "derecha" if _t in ("isla", "doble", "miserere") else "izquierda"))
     if _t != "sur":
-        ANDENES.append(_anden(_e, "VIA2", _e["nombre"] + " (a Plaza de Mayo)", "izquierda" if _t in ("isla", "doble") else "derecha"))
+        ANDENES.append(anden(_e, "VIA2", _e["nombre"] + " (a Plaza de Mayo)", "izquierda" if _t in ("isla", "doble") else "derecha"))
 
 
 def enlaces(vias):
