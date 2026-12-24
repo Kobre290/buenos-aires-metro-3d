@@ -235,9 +235,14 @@ EQUIPO = {"hormigon": "CBoveda", "balasto": "CBalasto", "piezas": os.path.join(o
 
 
 def materiales_tunel():
-    """Materiales del túnel y de sus piezas: imágenes horneadas en Blender desde texturas/texturas.blend."""
+    """Materiales del túnel, de sus piezas y del equipamiento de los andenes: imágenes horneadas en Blender desde texturas/texturas.blend."""
     for nombre, png, tope, emite in (("CBoveda", "boveda", 1024, False), ("CBalasto", "balasto", 512, False), ("CAcero", "acero", 256, False),
                                      ("CCable", "cable", 256, False), ("CCaja", "caja", 256, False)):
         unity.MATERIALES[nombre] = {"color": [1.0, 1.0, 1.0, 1.0], "textura": os.path.join(HORNEADAS, png + ".png"), "mosaico": [1.0, 1.0],
                                     "emision": None, "tope": tope}
+    for nombre, png in (("SInox", "inox"), ("SPerforado", "perforado"), ("SVerde", "verde")):   # equipamiento de los andenes
+        unity.MATERIALES[nombre] = {"color": [1.0, 1.0, 1.0, 1.0], "textura": os.path.join(HORNEADAS, png + ".png"), "mosaico": [1.0, 1.0],
+                                    "emision": None, "tope": 256}
+    for nombre, color in (("SBlanco", (0.90, 0.90, 0.88)), ("SNegro", (0.05, 0.05, 0.05))):
+        unity.MATERIALES[nombre] = {"color": [*color, 1.0], "textura": None, "mosaico": [1.0, 1.0], "emision": None, "tope": 16}
     unity.MATERIALES["CLuz"] = {"color": [1.0, 0.97, 0.88, 1.0], "textura": None, "mosaico": [1.0, 1.0], "emision": [1.0, 1.0, 1.0], "tope": 16}

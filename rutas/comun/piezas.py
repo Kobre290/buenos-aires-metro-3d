@@ -46,13 +46,14 @@ def cargar(blend, coleccion):
     return caras
 
 
-def poner(malla, caras, base, rumbo, girar=False, largo=1.0):
+def poner(malla, caras, base, rumbo, girar=False, largo=1.0, z=0.0):
     """Agrega la pieza a una Malla en base (x, y del mundo), con su eje y hacia rumbo.
 
-    girar: media vuelta, para la pared de la derecha. largo: estira la pieza a lo largo de la vía.
+    girar: media vuelta, para la pared de la derecha. largo: estira la pieza a lo largo de la vía. z: cuánto se la sube.
     """
     s, c = math.sin(rumbo), math.cos(rumbo)
     k = -1 if girar else 1
+    alto = z
     for puntos, uvs, material in caras:
-        mundo = [(base[0] + k * (x * c + y * largo * s), base[1] + k * (-x * s + y * largo * c), z) for x, y, z in puntos]
+        mundo = [(base[0] + k * (x * c + y * largo * s), base[1] + k * (-x * s + y * largo * c), z + alto) for x, y, z in puntos]
         malla.cara(mundo, uvs, material)

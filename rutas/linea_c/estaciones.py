@@ -6,6 +6,7 @@ import math
 
 import moderno
 import pintura
+import piezas
 from boveda import arco, boca, perfil_tunel
 from estacion import AVISO, BORDE, FONDO, HOLGURA, PISO, RAIL, Estacion
 from malla import RIEL, iluminar
@@ -43,6 +44,20 @@ class Sala(Estacion):
         pintura.pintar(moderno.Pintor(materiales.carpeta + "/propias", unity.cargar("build_station.py")), est, self.estilo)
         self.cielo, self.clave = "MCielo" + self.id, {1: "2", -1: "1"}
         self.bocas, self.topes = [], []   # van después del corte: tienen caras que solo se ven desde el túnel
+        pintura.materiales_tunel()
+
+    # Equipamiento modelado en Blender (rutas/linea_c/piezas.blend), en lugar de las cajas de las estaciones comunes.
+    def _pieza(self, nombre, x, y, z=PISO, girar=False):
+        piezas.poner(self, piezas.cargar(pintura.EQUIPO["piezas"], nombre), (x, y), 0.0, girar, z=z)
+
+    def balasto(self, x0, x1):
+        self.bloque(x0, x1, self.y0 - 0.32, self.y1 + 0.32, FONDO - 0.2, FONDO, "CBalasto", 2.5)
+
+    def banco(self, x, y, material=None):
+        self._pieza("Banco", x, y, girar=x > 0)   # el respaldo contra la pared
+
+    def cesto(self, x, y):
+        self._pieza("Cesto", x, y)
 
     def tope_andenes(self, V, canto):
         for y, s in ((self.y0, -1), (self.y1, 1)):
@@ -88,12 +103,7 @@ class Sala(Estacion):
 
     def luminarias(self, x, z, paso=3.5, tubos=False):
         for y in self.cada(paso, 0.8):
-            if tubos:
-                self.bloque(x - 0.05, x + 0.05, y - 1.45, y + 1.45, z, z + 0.05, "MLed")
-                self.bloque(x - 0.09, x + 0.09, y - 1.5, y + 1.5, z + 0.05, z + 0.11, "MBlanco")
-            else:
-                self.bloque(x - 0.34, x + 0.34, y - 0.62, y + 0.62, z, z + 0.03, "MLed")
-                self.bloque(x - 0.42, x + 0.42, y - 0.70, y + 0.70, z + 0.03, z + 0.14, "MBlanco")
+            self._pieza("TuboLed" if tubos else "PanelLed", x, y, z)
 
     def afiches(self, s, fondo, y, k, n=3):
         """Avisos en marcos de pie delante de la pared."""
@@ -356,7 +366,7 @@ def _techo_vidriado(m, X, a, b):
 
 def luz(centro, n, material):
     """Los andenes están bien iluminados; las bóvedas se apagan hacia la clave."""
-    if "Ballast" in material or material == "MCanto":
+    if "Ballast" in material or material in ("MCanto", "CBalasto"):
         return 0.45
     if "Cielo" in material:
         return 1.0 - 0.25 * abs(n.z)

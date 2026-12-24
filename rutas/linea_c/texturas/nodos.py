@@ -6,7 +6,8 @@ Los colores están escritos tal como se ven (sRGB).
 - boveda: medio perfil del túnel, del piso (abajo) a la clave (arriba), en 5 m de largo. Se repite solo a lo largo: la
   mugre de abajo y el hollín de arriba quedan siempre en su lugar.
 - balasto: 2,5 x 2,5 m de piedra partida, oscurecida por el polvo de freno.
-- acero, cable, caja, luminaria: las piezas de las paredes (piezas.blend), 1 x 1 m.
+- acero, cable, caja: las piezas de las paredes (piezas.blend), 1 x 1 m.
+- inox, perforado, verde: bancos y cestos de los andenes, 1 x 1 m.
 """
 import os
 import sys
@@ -90,6 +91,28 @@ def crear():
     nt, uv, out = nuevo("T_Caja", 1.0, ancho=256, alto=256)        # chapa pintada de gris
     f = rango(nt, ruido(nt, uv, -700, 200, 3.0, 8), -450, 200, 0.35, 0.7, 0.0, 0.6)
     nt.links.new(mezcla(nt, -200, 100, f, (0.42, 0.44, 0.43), (0.18, 0.17, 0.15)), out)
+    # Equipamiento de los andenes
+    nt, uv, out = nuevo("T_Inox", 1.0, ancho=256, alto=256)        # acero inoxidable cepillado, con huellas
+    cep = rango(nt, ruido(nt, uv, -700, 250, 1.0, 6, estira=(0.5, 80)), -450, 250, 0.0, 1.0, 0.92, 1.06)
+    hue = rango(nt, ruido(nt, uv, -700, 0, 4.0, 6), -450, 0, 0.55, 0.75, 1.0, 0.88)
+    nt.links.new(mezcla(nt, -50, 200, 1.0, (0.70, 0.71, 0.72), gris(nt, por(nt, cep, hue, -250, 100), -150, 100), "MULTIPLY"), out)
+    nt, uv, out = nuevo("T_Perforado", 1.0, ancho=256, alto=256, repite="")   # chapa de los asientos: agujeros de 8 mm cada 2 cm
+    cuadro = nodo(nt, "ShaderNodeVectorMath", -700, 250, operation="FRACTION")
+    cincuenta = nodo(nt, "ShaderNodeVectorMath", -850, 250, operation="SCALE")
+    cincuenta.inputs["Scale"].default_value = 50.0
+    nt.links.new(uv, cincuenta.inputs[0])
+    nt.links.new(cincuenta.outputs[0], cuadro.inputs[0])
+    medio = nodo(nt, "ShaderNodeVectorMath", -550, 250, operation="DISTANCE")
+    medio.inputs[1].default_value = (0.5, 0.5, 0.0)
+    nt.links.new(cuadro.outputs[0], medio.inputs[0])
+    hueco = rango(nt, medio.outputs["Value"], -400, 250, 0.18, 0.21, 0.08, 1.0)
+    cep = rango(nt, ruido(nt, uv, -700, 0, 1.0, 6, estira=(0.5, 80)), -450, 0, 0.0, 1.0, 0.92, 1.06)
+    nt.links.new(mezcla(nt, -50, 200, 1.0, (0.68, 0.69, 0.70), gris(nt, por(nt, hueco, cep, -250, 100), -150, 100), "MULTIPLY"), out)
+    nt, uv, out = nuevo("T_Verde", 1.0, ancho=256, alto=256)       # chapa pintada de los cestos, con roces
+    f = rango(nt, ruido(nt, uv, -700, 200, 4.0, 8), -450, 200, 0.4, 0.75, 0.0, 0.3)
+    roce = rango(nt, ruido(nt, uv, -700, -100, 1.0, 4, 0.5, (30, 2)), -450, -100, 0.64, 0.7, 0.0, 0.4)
+    c = mezcla(nt, -200, 100, f, (0.10, 0.40, 0.23), (0.08, 0.20, 0.13))
+    nt.links.new(mezcla(nt, 50, 100, roce, c, (0.55, 0.58, 0.55)), out)
     muestra()
 
 
