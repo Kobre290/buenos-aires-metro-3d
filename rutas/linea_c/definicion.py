@@ -64,8 +64,8 @@ _moreno = ((-188.6, -386.9), (-184.4, -493.5))    # entre los dos andenes de OSM
 _a_moreno = ((-190.8, -175.0), (-189.2, -372.0))     # el corrimiento de dos metros entre Avenida de Mayo y Moreno
 _constitucion = ((-240.3, -2052.2), (-237.5, -2141.8))
 _RECTAS = [
-    (_medio(0), _medio(1), 900), (_medio(2), _medio(4), 125), (_medio(9), _medio(11), 2000), (_medio(11), _medio(15), 80),
-    (_medio(24), _medio(26), 77), (_medio(36), _medio(37), 2000), (_medio(37), _medio(39), 2000), (*_a_moreno, 2000), (*_moreno, 2000),
+    (_medio(0), _medio(1), 900), (_medio(2), _medio(4), 114), (_medio(9), _medio(11), 2000), (_medio(11), _medio(15), 80),
+    (_medio(24), _medio(26), 77), (_medio(36), _medio(37), 2000), (_medio(37), _medio(39), 2000), (*_a_moreno, 600), (*_moreno, 600),
     ((-184.03, -503.0), _medio(44), 2000), ((-146.2, -1125.0), _medio(46), 1000), (_medio(46), _medio(48), 440), (_medio(54), _medio(56), 120),
     (_medio(59), _medio(61), 200), (_medio(62), _medio(64), 200), (*_constitucion, None)]
 
@@ -116,7 +116,7 @@ def _eje_completo():
     ancho = lambda e, s, w: p(e, math.copysign(e["largo"] / 2, s) + s, w)
     la, am = E["Lavalle"], E["AvenidaDeMayo"]
     antes = lambda m, w: entre(v[2], v[1], m / math.dist(v[2][:2], v[1][:2]), w)   # Lavalle empieza a abrirse antes de su quiebre
-    return [p(r, 0.2, r["via"]), p(r, r["largo"] + 10, r["via"]), p(r, r["largo"] + 85, VIA), *v[:2],
+    return [p(r, 0.2, r["via"]), p(r, r["largo"] + 25, r["via"]), p(r, r["largo"] + 90, VIA), *v[:2],
             antes(80, VIA), antes(30, la["via"]), (*_vertices[2], la["via"]), ancho(la, 10, la["via"]), ancho(la, 60, VIA), *v[3:6],
             ancho(am, -60, VIA), ancho(am, -10, am["via"]), ancho(am, 10, am["via"]), ancho(am, 58, VIA), *v[6:13], *fin]
 

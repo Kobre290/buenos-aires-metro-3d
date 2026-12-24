@@ -82,6 +82,18 @@ class Malla:
                 sobran.append(c)
         bmesh.ops.delete(self.bm, geom=sobran, context="FACES")
 
+    def curvar(self, radio, paso=4.0):
+        """Dobla una pieza recta sobre un arco: el eje Y pasa a ser la curva. Positivo hacia la derecha."""
+        ys = [v.co.y for v in self.bm.verts]
+        y = math.ceil(min(ys) / paso) * paso
+        while y < max(ys):
+            todo = [*self.bm.verts, *self.bm.edges, *self.bm.faces]
+            bmesh.ops.bisect_plane(self.bm, geom=todo, plane_co=(0, y, 0), plane_no=(0, 1, 0), dist=1e-4)
+            y += paso
+        for v in self.bm.verts:
+            a, x = v.co.y / radio, v.co.x
+            v.co.x, v.co.y = radio * (1 - math.cos(a)) + x * math.cos(a), (radio - x) * math.sin(a)
+
     def fin(self, nombre):
         datos = bpy.data.meshes.new(nombre)
         self.bm.to_mesh(datos)
