@@ -8,6 +8,8 @@ Los colores están escritos tal como se ven (sRGB).
 - balasto: 2,5 x 2,5 m de piedra partida, oscurecida por el polvo de freno.
 - acero, cable, caja: las piezas de las paredes (piezas.blend), 1 x 1 m.
 - inox, perforado, verde: bancos y cestos de los andenes, 1 x 1 m.
+- hormigon: foso de vías y bocas de las salas, 2,5 m. mancha: humedad, manchas y fisuras que se multiplican por el color
+  de cada bóveda, 3 m.
 """
 import os
 import sys
@@ -113,6 +115,30 @@ def crear():
     roce = rango(nt, ruido(nt, uv, -700, -100, 1.0, 4, 0.5, (30, 2)), -450, -100, 0.64, 0.7, 0.0, 0.4)
     c = mezcla(nt, -200, 100, f, (0.10, 0.40, 0.23), (0.08, 0.20, 0.13))
     nt.links.new(mezcla(nt, 50, 100, roce, c, (0.55, 0.58, 0.55)), out)
+    # Salas: hormigón del foso y las bocas, y manchas que oscurecen el color de cada bóveda
+    nt, uv, out = nuevo("T_Hormigon", 2.5)                          # 2,5 x 2,5 m, se repite en los dos sentidos
+    man = rango(nt, ruido(nt, uv, -700, 300, 0.6, 6, 0.6), -450, 300, 0.3, 0.7, 0.85, 1.10)
+    gra = rango(nt, ruido(nt, uv, -700, 100, 9.0, 10, 0.7), -450, 100, 0.3, 0.7, 0.92, 1.07)
+    c = mezcla(nt, -50, 200, 1.0, (0.46, 0.45, 0.42), gris(nt, por(nt, man, gra, -250, 200), -150, 150), "MULTIPLY")
+    agua = rango(nt, ruido(nt, uv, -700, -150, 1.0, 4, 0.5, (2.5, 0.15)), -450, -150, 0.58, 0.66, 0.0, 0.45)
+    c = mezcla(nt, 150, 150, agua, c, (0.26, 0.23, 0.19))
+    nt.links.new(c, out)
+    nt, uv, out = nuevo("T_Mancha", 3.0)                             # gris cerca de 1 para multiplicar: 3 x 3 m
+    man = rango(nt, ruido(nt, uv, -700, 300, 0.5, 6, 0.6), -450, 300, 0.35, 0.75, 1.0, 0.80)
+    hum = rango(nt, ruido(nt, uv, -700, 100, 1.2, 8, 0.65), -450, 100, 0.60, 0.70, 1.0, 0.74)
+    fis = nodo(nt, "ShaderNodeTexVoronoi", -700, -150, feature="DISTANCE_TO_EDGE")
+    fis.inputs["Scale"].default_value = 1.6
+    ondula = nodo(nt, "ShaderNodeVectorMath", -850, -150, operation="ADD")
+    nt.links.new(uv, ondula.inputs[0])
+    nt.links.new(ruido(nt, uv, -1000, -250, 3.0, 4), ondula.inputs[1])
+    nt.links.new(ondula.outputs[0], fis.inputs[0])
+    grieta = rango(nt, fis.outputs["Distance"], -450, -150, 0.0, 0.012, 0.84, 1.0)
+    corta = rango(nt, ruido(nt, uv, -700, -350, 2.0, 3), -450, -350, 0.45, 0.6, 1.0, 0.0)   # las fisuras aparecen a trozos
+    g = nodo(nt, "ShaderNodeMath", -250, -250, operation="MAXIMUM")
+    nt.links.new(grieta, g.inputs[0])
+    nt.links.new(corta, g.inputs[1])
+    k = por(nt, por(nt, man, hum, -250, 200), g.outputs[0], -100, 100)
+    nt.links.new(gris(nt, k, 50, 100), out)
     muestra()
 
 

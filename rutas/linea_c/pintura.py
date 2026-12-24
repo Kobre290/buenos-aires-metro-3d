@@ -8,7 +8,7 @@ import os
 import numpy as np
 
 import definicion as linea
-from sba import unity
+from sba import texturas, unity
 
 ORO, AZUL_TALAVERA, BLANCO = (0.86, 0.70, 0.28), (0.14, 0.26, 0.62), (0.90, 0.90, 0.86)
 C = lambda c: np.array(c, np.float32)
@@ -180,7 +180,10 @@ def pintar(pintor, est, estilo):
     ident, nombre = est["id"], estilo.get("corto", est["nombre"])
     material = lambda clave, img, **k: pintor._material(clave + ident, img, **k)
     material("MMuro", pano(ident), tope=1024)
-    pintor._material("MCielo" + ident, revoque(estilo["cielo"], sum(map(ord, ident))), tope=512)
+    mancha = texturas.leer(os.path.join(HORNEADAS, "mancha.png"))[..., :3].astype(np.float32) / 255   # horneada en Blender
+    i = np.arange(256) * mancha.shape[0] // 256
+    cielo = revoque(estilo["cielo"], sum(map(ord, ident))) * mancha[i][:, i][::-1]
+    pintor._material("MCielo" + ident, cielo.astype(np.float32), tope=512)
     pintor._material("MCanto", None, (0.40, 0.39, 0.38), textura="Tunnel_Concrete.png", tope=512)
     pintor._material("MBaranda", None, (0.10, 0.16, 0.42))
     if ident in MURALES:
@@ -240,7 +243,7 @@ def materiales_tunel():
                                      ("CCable", "cable", 256, False), ("CCaja", "caja", 256, False)):
         unity.MATERIALES[nombre] = {"color": [1.0, 1.0, 1.0, 1.0], "textura": os.path.join(HORNEADAS, png + ".png"), "mosaico": [1.0, 1.0],
                                     "emision": None, "tope": tope}
-    for nombre, png in (("SInox", "inox"), ("SPerforado", "perforado"), ("SVerde", "verde")):   # equipamiento de los andenes
+    for nombre, png in (("SInox", "inox"), ("SPerforado", "perforado"), ("SVerde", "verde"), ("CHormigon", "hormigon")):   # equipamiento de los andenes
         unity.MATERIALES[nombre] = {"color": [1.0, 1.0, 1.0, 1.0], "textura": os.path.join(HORNEADAS, png + ".png"), "mosaico": [1.0, 1.0],
                                     "emision": None, "tope": 256}
     for nombre, color in (("SBlanco", (0.90, 0.90, 0.88)), ("SNegro", (0.05, 0.05, 0.05))):

@@ -368,6 +368,8 @@ def luz(centro, n, material):
     """Los andenes están bien iluminados; las bóvedas se apagan hacia la clave."""
     if "Ballast" in material or material in ("MCanto", "CBalasto"):
         return 0.45
+    if material == "CHormigon":   # el foso y las bocas quedan en la sombra del andén
+        return 0.55 if n.z < 0.5 else 0.5
     if "Cielo" in material:
         return 1.0 - 0.25 * abs(n.z)
     if n.z > 0.5:
@@ -388,6 +390,7 @@ def construir(est, materiales):
         m.panel(((x0 + x1) / 2, y, (FONDO - 0.1 + z) / 2), (0, s), x1 - x0, z - FONDO + 0.1, mat, (x0 / 2, 0, x1 / 2, (z - FONDO) / 2))
     if est["eje"].get("radio"):
         m.curvar(est["eje"]["radio"])
+    m.mats = ["CHormigon" if x in ("StationConcrete", "TunnelConcrete") else x for x in m.mats]   # hormigón horneado en Blender
     o = m.fin("Estacion")
     iluminar([o], materiales, luz)
     o.data.transform(Matrix.Rotation(-est["eje"]["rumbo"], 4, "Z") @ Matrix.Translation((0, 0, RIEL)))
