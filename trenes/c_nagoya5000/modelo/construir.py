@@ -11,7 +11,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix
 
-from sba import unity
+from sba import texturas, unity
 from sba.escena import Vehiculo
 from sba.pintor import Pintor
 
@@ -35,20 +35,17 @@ def pintar(carpeta):
     e = unity.cargar("build_station.py")
     p = Pintor(os.path.join(carpeta, "propias"), e)
     az = np.random.default_rng(5)
-    n = 256
-    y, x = np.mgrid[0:n, 0:n] * (2 * np.pi / n)
-    nube = sum(np.sin(a * x + b * y + c) for a, b, c in zip(az.integers(-3, 4, 8), az.integers(-3, 4, 8), az.random(8) * 6.28)) / 8
-    veta = np.repeat(az.standard_normal((n, 1)), n, 1) * 0.010
-    p._material("NAluminio", ((1 + 0.05 * nube + veta)[..., None] * np.array((0.66, 0.69, 0.72))).astype(np.float32), tope=256)
+    # Superficies horneadas en Blender (texturas/texturas.blend): cada imagen cubre 2 x 2 m y se repite sin costura
+    for nombre, png in (("NAluminio", "aluminio"), ("NPuerta", "aluminio"), ("NPiso", "piso"), ("NCrema", "crema"),
+                        ("NTecho", "techo"), ("NHierro", "hierro"), ("NAsiento", "asiento")):
+        p._material(nombre, textura=os.path.join(HORNEADAS, png + ".png"), tope=512)
+        unity.MATERIALES[nombre]["mosaico"] = [0.5, 0.5]
+    vinilo = texturas.leer(os.path.join(HORNEADAS, "franja.png"))[..., :3].astype(np.float32) / 255
 
     def franja(w, h, texto=None, cx=0.5, desde=0.0):
         """Vinilo amarillo con pinceladas y la línea negra, que se corta en el texto."""
-        img = np.ones((h, w, 3), np.float32) * np.array((0.88, 0.85, 0.10), np.float32)
-        for _ in range(w // 8):
-            a, b = int(az.integers(0, h)), int(az.integers(0, w))
-            img[a:a + int(az.integers(3, 12)), b:b + int(az.integers(40, 220))] *= np.array((1.0, az.uniform(0.92, 1.06), az.uniform(0.5, 2.2)), np.float32)
-        img = np.clip(img, 0, 1)
-        img[int(h * 0.60):int(h * 0.67)] = 0.05
+        img = np.ascontiguousarray(np.tile(vinilo, (1, -(-w // vinilo.shape[1]), 1))[:h, :w])   # la franja mide 0,47 m: una fila de la imagen
+        img[int(h * 0.60):int(h * 0.67)] = (0.10, 0.11, 0.10)
         if texto:
             ancho = 0.17 * 1024 / w if w >= 1024 else 0.56
             img[int(h * 0.52):int(h * 0.75), int(w * (cx - ancho / 2)):int(w * (cx + ancho / 2))] = (0.88, 0.85, 0.10)
@@ -65,12 +62,12 @@ def pintar(carpeta):
     ventila = np.ones((64, 64, 3), np.float32) * np.array((0.42, 0.40, 0.34), np.float32)
     ventila[:, ::8] *= 0.5
     p._material("NVentila", ventila, tope=64)
-    for nombre, color in (("NPuerta", (0.95, 0.60, 0.08)), ("NCrema", (0.90, 0.87, 0.80)), ("NTecho", (0.50, 0.52, 0.53)), ("NPiso", (0.52, 0.49, 0.45)),
-                          ("NUmbral", (0.58, 0.30, 0.20)), ("NAsiento", (0.88, 0.34, 0.09)), ("NAcero", (0.72, 0.73, 0.74)), ("NNegro", (0.035, 0.037, 0.045)),
-                          ("NGoma", (0.05, 0.05, 0.05)), ("NHierro", (0.13, 0.13, 0.135)), ("NRueda", (0.40, 0.39, 0.38)), ("NGris", (0.28, 0.30, 0.32)),
+    for nombre, color in (("NUmbral", (0.58, 0.30, 0.20)), ("NAcero", (0.72, 0.73, 0.74)), ("NNegro", (0.035, 0.037, 0.045)),
+                          ("NGoma", (0.05, 0.05, 0.05)), ("NRueda", (0.40, 0.39, 0.38)), ("NGris", (0.28, 0.30, 0.32)),
                           ("NVidrio", (0.10, 0.13, 0.14)), ("NAmarillo", (0.96, 0.70, 0.05)), ("NArgolla", (0.90, 0.88, 0.80)), ("NCabina", (0.46, 0.52, 0.50)),
                           ("NRojo", (0.62, 0.07, 0.06))):
         p._material(nombre, None, color)
+    p._material("NFranjaLejos", None, tuple(float(v) for v in vinilo.reshape(-1, 3).mean(0)))   # el promedio del vinilo
     p._material("NLed", None, (1.0, 1.0, 0.96), emite=True)
     p._material("NFaro", None, (1.0, 0.95, 0.80), emite=True)
     p._material("NTablero", None, (0.35, 0.80, 0.55), emite=True)
@@ -174,7 +171,7 @@ def achicar(puntos, d):
 def caja_exterior(c, detalle):
     geo, lods = c.geo, (0,) if detalle else (1,)
     rec, red = geo.rectangle, lambda a, b, z0, z1, r: geo.rounded(a, b, z0, z1, r, 3 if detalle else 1)
-    fin = L - 0.12 if CAB else L
+    fin = L - 0.10 if CAB else L
     huecos = [rec(y - VANO, y + VANO, -0.02, ALTO) for y in PUERTAS_Y] + ([rec(*PUERTA_CAB, -0.02, ALTO)] if CAB else [])
     vanos = [red(y - w, y + w, ANTEPECHO, DINTEL, 0.09) for y, w in VENTANAS]
     p = geo.Piece("Costado", detalle)
@@ -255,57 +252,11 @@ def testero(c, detalle, s, pasillo):
 
 
 def frente(c, detalle):
-    """Frente del remolque: esquinas redondeadas, máscara negra, puerta corrida a la derecha del tren."""
-    geo, lods, y = c.geo, (0,) if detalle else (1,), L
-    red = lambda a, b, z0, z1, r: geo.rounded(a, b, z0, z1, r, 4 if detalle else 1)
-    perfil = [(W, BAJO), (W, FRANJA[0]), (W, FRANJA[1]), *TECHO, (-W, FRANJA[1]), (-W, FRANJA[0]), (-W, BAJO)]
-    pasos = [(L - 0.12, 0.0), (L - 0.06, 0.020), (L - 0.02, 0.055), (L, 0.11)]
-    lista = []
-    for (ya, da), (yb, db) in zip(pasos, pasos[1:]):
-        a, b = achicar(perfil, da), achicar(perfil, db)
-        for i in range(len(perfil) - 1):
-            mat = "NFranjaLisa" if i in (1, len(perfil) - 3) else "NAluminio"
-            v = (0, 1) if i == 1 else (1, 0) if mat == "NFranjaLisa" else (a[i][1], a[i + 1][1])
-            q = [(a[i][0], ya, a[i][1]), (a[i + 1][0], ya, a[i + 1][1]), (b[i + 1][0], yb, b[i + 1][1]), (b[i][0], yb, b[i][1])]
-            lista.append((q[::-1], [(0.1, v[0]), (0.1, v[1]), (0.0, v[1]), (0.0, v[0])][::-1], mat))
-    c.caras(lista, lods=lods)
-
-    arriba = [q for q in achicar(perfil, 0.17) if q[1] > 1.5]
-    x = arriba[0][0]
-    mascara = [(-x + 0.03, 0.86), (-x + 0.10, 0.83), (x - 0.10, 0.83), (x - 0.03, 0.86), (x, 0.93), *arriba, (-x, 0.93)]
-    p = geo.Piece("Frente", detalle)
-    p.prism([q for i, q in enumerate(achicar(perfil, 0.11)) if i not in (1, 2, len(perfil) - 3, len(perfil) - 2)], y - 0.03, y, Y, "NAluminio", holes=[mascara])
-    p.prism(mascara, y - 0.03, y - 0.004, Y, "NNegro",
-            holes=[red(0.76, 1.05, 0.92, 1.80, 0.07), red(-1.05, -0.17, 0.92, 1.76, 0.07), [(-0.08, 0.86), (0.65, 0.86), (0.65, 1.86), (-0.08, 1.86)]])
-    p.box((0.75, y - 0.02, 0.91), (1.06, y - 0.016, 1.81), "NVidrio", bevel=0)
-    p.box((-1.06, y - 0.02, 0.91), (-0.16, y - 0.016, 1.77), "NVidrio", bevel=0)
-    # Puerta de emergencia.
-    p.prism(red(-0.12, 0.69, -0.05, 1.90, 0.09), y - 0.01, y + 0.012, Y, "NAluminio", holes=[red(0.02, 0.55, 0.88, 1.80, 0.09)])
-    p.prism(red(0.02, 0.55, 0.88, 1.80, 0.09), y - 0.012, y + 0.018, Y, "NAcero", holes=[red(0.06, 0.51, 0.92, 1.76, 0.07)])
-    p.box((0.04, y, 0.90), (0.53, y + 0.004, 1.78), "NVidrio", bevel=0)
-    p.box((0.0, y + 0.012, 0.72), (0.10, y + 0.035, 0.745), "NAcero", bevel=0)
+    """Frente del remolque, modelado a mano en piezas.blend según las fotos del 5115 y el 5603."""
+    lod = 0 if detalle else 1
+    c.poner(pieza("Frente", lod), lods=(lod,))
     if detalle:
-        for q in (-0.17, 0.74):
-            p.tube([(q, y, 0.62), (q, y + 0.05, 0.64), (q, y + 0.05, 0.98), (q, y, 1.0)], 0.010, "NAcero", segments=6)
-        p.tube([(-0.60, y + 0.015, 0.80), (-0.42, y + 0.02, 1.02), (-0.30, y + 0.015, 1.32)], 0.008, "NGoma", segments=6)
-    # Faros, paragolpes y enganche.
-    for q in (-1, 1):
-        p.box((q * 0.84, y - 0.01, 0.17), (q * 1.11, y + 0.035, 0.58), "NGris", bevel=0.012)
-        p.revolve([(0.085, 0.034), (0.085, 0.045), (0.070, 0.046)], (q * 0.975, y, 0.45), "NAcero", segments=20, axis=Y)
-        p.revolve([(0.066, 0.045), (0.050, 0.052)], (q * 0.975, y, 0.45), "NFaro", segments=20, axis=Y)
-        p.box((q * 0.90, y + 0.03, 0.215), (q * 1.05, y + 0.042, 0.305), "NRojo", bevel=0)
-    p.box((-1.20, y - 0.12, -0.24), (1.20, y + 0.09, -0.165), "NAluminio", bevel=0.01)
-    p.box((-1.15, y - 0.30, -0.55), (-0.80, y - 0.02, -0.24), "NHierro", bevel=0.01)
-    for a, b in (((-0.10, y - 0.6, -0.46), (0.10, y + 0.12, -0.32)), ((-0.15, y + 0.10, -0.52), (0.15, y + 0.26, -0.24))):
-        p.box(a, b, "NHierro", bevel=0.015)
-    p.revolve([(0.17, 0.0), (0.17, 0.006)], (-0.72, y - 0.004, 2.03), "NAmarillo", segments=28, axis=Y)
-    c.poner(p.finish(), lods=lods)
-    z, alto = sum(FRANJA) / 2, FRANJA[1] - FRANJA[0]
-    c.caras([panel((-0.64, y + 0.003, z), (0, 1), 1.04, alto, "NFranjaFrente"), panel((0.925, y + 0.003, z), (0, 1), 0.47, alto, "NFranjaLisa", (0, 0, .47, 1)),
-             panel((0.285, y + 0.015, z), (0, 1), 0.81, alto, "NFranjaLisa", (0, 0, .81, 1)), panel((0.305, y + 0.003, 2.10), (0, 1), 0.66, 0.165, "NCartel")], lods=lods)
-    if detalle:
-        c.texto(NUMERO, 0.13, parado(0.285, y + 0.018, 0.49, 0.0), lods=(0, 1))
-        c.texto("C", 0.20, parado(-0.72, y + 0.004, 1.93, 0.0), lods=(0, 1))
+        c.texto(NUMERO, 0.13, parado(0.30, L + 0.008, 0.47, 0.0), lods=(0, 1))
 
 
 def interior(c, detalle):
@@ -389,7 +340,6 @@ def hojas(c, detalle):
         p.prism(c.geo.rectangle(a, b, 0.006, ALTO), 0.0, 0.018, X, "NPuerta", holes=[hueco])
         p.prism(c.geo.rectangle(a, b, 0.006, ALTO), -0.018, 0.0, X, "NCrema", holes=[hueco])
         p.box((-0.002, a + 0.11, 0.79), (0.002, b - 0.11, 1.69), "NVidrio", bevel=0)
-        p.box((0.018, a, 0.415), (0.020, b, 0.450), "NNegro", bevel=0)
         q = -0.004 if i == 0 else 0.004
         p.box((-0.020, q, 0.006), (0.020, q * 5, ALTO), "NGoma", bevel=0)
         r.append(p.finish())
@@ -430,33 +380,82 @@ def bajo_piso(c, detalle):
     c.poner(p.finish(), lods=(0,) if detalle else (1,))
 
 
+HORNEADAS = os.path.join(CARPETA, "texturas")  # noqa: F821  (horneadas en Blender desde texturas.blend)
+PIEZAS = os.path.join(CARPETA, "modelo", "piezas.blend")  # noqa: F821  (modeladas a mano en Blender)
+
+
+def pieza(coleccion, lod=0, mover=Matrix.Identity(4)):
+    """Junta una colección de piezas.blend en un objeto, con los modificadores aplicados y UV por proyección de caja.
+
+    lod 1: la misma pieza simplificada.
+    """
+    with bpy.data.libraries.load(PIEZAS) as (de, a):
+        a.collections = [coleccion]
+    col = a.collections[0]
+    bpy.context.scene.collection.children.link(col)   # los modificadores se evalúan solo en la escena
+    deps = bpy.context.evaluated_depsgraph_get()
+    bm, mats = bmesh.new(), []
+    objetos = [o for o in col.objects]
+    for o in objetos:
+        if o.type != "MESH":
+            continue
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(deps))
+        me.transform(mover @ o.matrix_world)
+        lugar = [mats.index(m.name.split(".")[0]) if m.name.split(".")[0] in mats else (mats.append(m.name.split(".")[0]) or len(mats) - 1) for m in me.materials]
+        for poli in me.polygons:
+            poli.material_index = lugar[poli.material_index] if lugar else 0
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    for o in objetos:
+        bpy.data.objects.remove(o)
+    bpy.data.collections.remove(col)
+    if lod:
+        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(12), verts=bm.verts, edges=bm.edges)
+    cartel = {k for k, m in enumerate(mats) if m == "NCartel"}
+    caras = [f for f in bm.faces if f.material_index in cartel and f.normal.y > 0.5]
+    caja = [min(v.co.x for f in caras for v in f.verts), max(v.co.x for f in caras for v in f.verts),
+            min(v.co.z for f in caras for v in f.verts), max(v.co.z for f in caras for v in f.verts)] if caras else None
+    capa = bm.loops.layers.uv.new("UVMap")
+    franja = {k for k, m in enumerate(mats) if m.startswith("NFranja")}
+    for cara in bm.faces:
+        n = cara.normal
+        eje = max(range(3), key=lambda k: abs(n[k]))
+        a, b = [k for k in range(3) if k != eje]
+        for l in cara.loops:
+            if caja and cara in caras:   # el cartel de destino: la imagen entera, leída desde adelante
+                l[capa].uv = ((caja[1] - l.vert.co.x) / (caja[1] - caja[0]), (l.vert.co.z - caja[2]) / (caja[3] - caja[2]))
+            elif cara.material_index in franja:   # la imagen de la franja cubre su alto exacto
+                l[capa].uv = (l.vert.co[a if a != 2 else b], (l.vert.co.z - FRANJA[0]) / (FRANJA[1] - FRANJA[0]))
+            else:
+                l[capa].uv = (l.vert.co[a], l.vert.co[b])   # en metros, como las piezas generadas
+    datos = bpy.data.meshes.new(coleccion)
+    bm.to_mesh(datos)
+    bm.free()
+    for m in mats:
+        datos.materials.append(bpy.data.materials.new(m))
+    if lod:
+        o = bpy.data.objects.new("tmp", datos)
+        bpy.context.scene.collection.objects.link(o)
+        d = o.modifiers.new("d", "DECIMATE")
+        d.ratio = 0.35
+        datos = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        bpy.data.objects.remove(o)
+    o = bpy.data.objects.new(coleccion, datos)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
 def bogies(c):
-    """Bastidor, suspensión neumática y ejes. Forma general según las fotos; medidas estimadas."""
+    """Bogie modelado a mano en piezas.blend: bastidor, resortes, suspensión neumática, frenos y, en los motores, tracción."""
     for numero, y in ((1, MEDIO), (2, -MEDIO)):
         nodo, ruedas = c.v.bogie(numero, y, (EMPATE, -EMPATE), R)
-        for detalle, lod in ((True, 0), (False, 1)):
-            p = c.geo.Piece("Bastidor", detalle)
-            for s in (-1, 1):
-                p.prism([(-1.30, 0.02), (-1.22, 0.14), (-0.55, 0.14), (-0.40, 0.03), (0.40, 0.03), (0.55, 0.14), (1.22, 0.14), (1.30, 0.02),
-                         (1.22, -0.02), (0.62, -0.02), (0.45, -0.13), (-0.45, -0.13), (-0.62, -0.02), (-1.22, -0.02)], s * 0.90, s * 1.04, X, "NGris", bevel=0.01)
-                p.revolve([(0.21, 0.03), (0.24, 0.10), (0.24, 0.17), (0.20, 0.23)], (s * 0.90, 0, 0), "NGoma", segments=18)
-                for e in (-EMPATE, EMPATE):
-                    p.box((s * 0.88, e - 0.13, -0.13), (s * 1.09, e + 0.13, 0.10), "NHierro", bevel=0.02)
-                    p.revolve([(0.075, 0.0), (0.075, 0.03)], (s * 1.09 - (0.03 if s < 0 else 0), e, 0.0), "NGris", segments=14, axis=X)
-                    if detalle:
-                        p.box((s * 0.70, e * 0.42 - 0.05, -0.16), (s * 0.84, e * 0.42 + 0.05, 0.10), "NHierro", bevel=0.01)
-            p.box((-0.92, -0.17, -0.06), (0.92, 0.17, 0.12), "NHierro", bevel=0.02)
-            if not CAB and detalle:            # motores de tracción
-                for s in (-1, 1):
-                    p.revolve([(0.19, -0.30), (0.21, -0.26), (0.21, 0.26), (0.19, 0.30)], (0.05 * s, s * 0.46, -0.02), "NHierro", segments=16, axis=X)
-            c.poner(p.finish(), padre=nodo, lods=(lod,), brillo=luz_bogie)
-            for rueda in ruedas:
-                p = c.geo.Piece("Eje", detalle)
-                p.revolve([(0.065, -0.88), (0.065, 0.88)], (0, 0, 0), "NHierro", segments=12, axis=X)
-                for s in (-1, 1):
-                    perfil = [(0.10, 0.69), (R - 0.05, 0.69), (R + 0.028, 0.692), (R + 0.024, 0.714), (R, 0.722), (R - 0.004, 0.82), (R - 0.05, 0.825), (R - 0.07, 0.79), (0.10, 0.79)]
-                    p.revolve([(r, s * o) for r, o in perfil], (0, 0, 0), "NRueda", segments=28, axis=X)
-                c.poner(p.finish(), padre=rueda, lods=(lod,), brillo=luz_bogie)
+        for lod in (0, 1):
+            c.poner(pieza("Bogie", lod), padre=nodo, lods=(lod,), brillo=luz_bogie)
+            for rueda, e in zip(ruedas, (EMPATE, -EMPATE)):
+                c.poner(pieza("Eje", lod), padre=rueda, lods=(lod,), brillo=luz_bogie)
+                if not CAB:   # el motor va colgado del bastidor, junto a cada eje
+                    giro = Matrix.Identity(4) if e > 0 else Matrix.Rotation(math.pi, 4, "Z")
+                    c.poner(pieza("Motor", lod, giro @ Matrix.Translation((0, -0.95, 0))), [Matrix.Translation((0, e, 0))], padre=nodo, lods=(lod,), brillo=luz_bogie)
 
 
 def pantografo(c):
@@ -537,7 +536,7 @@ def mandos(c):
 def silueta(c):
     p = c.geo.Piece("Lejos", False)
     p.box((-W, -L, BAJO), (W, L, HOMBRO), "NAluminio", bevel=0)
-    p.box((-W - 0.004, -L, FRANJA[0]), (W + 0.004, L + 0.004, FRANJA[1]), "NAmarillo", bevel=0)
+    p.box((-W - 0.004, -L, FRANJA[0]), (W + 0.004, L + 0.004, FRANJA[1]), "NFranjaLejos", bevel=0)
     p.prism(TECHO, -L, L, Y, "NTecho")
     for s in (-1, 1):
         for y in PUERTAS_Y:

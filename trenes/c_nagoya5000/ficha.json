@@ -12,7 +12,7 @@
   "empate_bogie_m": 1.9,
   "radio_rueda_m": 0.38,
   "altura_enganche_m": 0.6,
-  "presupuesto_triangulos": [60000, 15000, 800],
+  "presupuesto_triangulos": [160000, 25000, 800],
   "estimados": ["entre_bogies_m", "empate_bogie_m", "radio_rueda_m", "altura_enganche_m", "potencia_kW (motores originales de Japón)", "velocidad_max_kmh", "davis", "pasajeros"],
   "simulacion": {
     "provisorio": true,
