@@ -158,7 +158,8 @@ RECORRIDOS = [
     {"id": "Retiro_Constitucion", "nombre": "Retiro - Constitución", "desde": "Retiro", "hasta": "Constitución",
      "puntos": [("VIA1", 3.0), ("VIA1", -3.0)]},
     {"id": "Constitucion_Retiro", "nombre": "Constitución - Retiro", "desde": "Constitución", "hasta": "Retiro",
-     "puntos": [("VIA2", -3.0), ("VIA2", 3.0)]},
+     "formacion": FORMACION + "_R",   # la cabina de adelante lleva el cartel a Retiro
+     "puntos": [("VIA2", -1.5), ("VIA2", 3.0)]},
     {"id": "IdaYVueltaC", "nombre": "Ida y vuelta: Retiro - Constitución - Retiro", "desde": "Retiro",
      "hasta": "Retiro", "puntos": [("VIA1", 3.0), ("VIA1", -1.0, "invierte"), ("CO_21", None), ("VIA2", 3.0)]},
 ]

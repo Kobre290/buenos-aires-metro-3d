@@ -1,8 +1,9 @@
-"""Sonidos de un tren eléctrico antiguo, sintetizados (no hay grabaciones de terceros), y sus .sms de Open Rails."""
+"""Sonidos de trenes eléctricos, antiguos (motor de continua) y modernos (inversor), sintetizados (no hay grabaciones de terceros), y sus .sms de Open Rails."""
 import array
 import math
 import os
 import random
+import shutil
 import wave
 
 F = 22050
@@ -56,6 +57,25 @@ def motor():
     return r
 
 
+def motor_ca():
+    """Motor de alterna y engranaje helicoidal: más agudo y parejo que el de continua."""
+    n, base = 2 * F, 174.0
+    tonos = ((1, .30), (2, .16), (4, .30), (4.5, .10), (8, .12))
+    return _suma([sum(a * math.sin(PI2 * base * k * i / F) for k, a in tonos) for i in range(n)], _por(_ruido(n, 1800, 500, 14), .06))
+
+
+def inversor():
+    """Portadora fija del inversor, que se oye al arrancar y al frenar."""
+    return [(.6 * math.sin(PI2 * 1050 * i / F) + .3 * math.sin(PI2 * 2100 * i / F) + .15 * math.sin(PI2 * 3150 * i / F))
+            * (.75 + .25 * math.sin(PI2 * 12 * i / F)) for i in range(2 * F)]
+
+
+def puerta_avisa():
+    """Pitidos y cierre."""
+    pip = [.35 * math.sin(PI2 * 1760 * i / F) * (1 if (i / F) % .3 < .16 else 0) for i in range(int(.9 * F))]
+    return [v + (pip[i] if i < len(pip) else 0) for i, v in enumerate(puertas(1))]
+
+
 def rodadura():
     n = int(4.25 * F)
     return _sin_costura(_suma(_ruido(n, 260, 40, 3), _por(_ruido(n, 1500, 500, 4), .30)))
@@ -103,6 +123,7 @@ def chirrido():
 SONIDOS = {"motor": motor, "rodadura": rodadura, "juntas": juntas, "compresor": compresor, "chirrido": chirrido, "bocina": bocina,
            "aire_afloja": lambda: aire(1.6, 11), "aire_aplica": lambda: aire(.9, 12),
            "puerta_abre": lambda: puertas(0), "puerta_cierra": lambda: puertas(1)}
+MODERNOS = {**SONIDOS, "motor": motor_ca, "inversor": inversor, "puerta_cierra": puerta_avisa}
 
 
 def _wav(ruta, r):
@@ -137,7 +158,7 @@ def _una_vez(nombre, evento):
     return f"Discrete_Trigger ( {evento} PlayOneShot {_archivo(nombre)} )"
 
 
-def _sms(camaras, g, motor, distancia):
+def _sms(camaras, g, motor, distancia, moderno=False):
     """camaras: desde qué vistas se oye. g: volumen general."""
     marcha = ("Variable_Trigger ( Speed_Inc_Past 0.3", "Variable_Trigger ( Speed_Dec_Past 0.3")
     canales = [
@@ -158,17 +179,25 @@ def _sms(camaras, g, motor, distancia):
             _canal(g * .4, _bucle("compresor", "Discrete_Trigger ( 12", "Discrete_Trigger ( 13")),
             _canal(g * .9, _bucle("bocina", "Discrete_Trigger ( 8", "Discrete_Trigger ( 9")),
         ]
+    if motor and moderno:
+        canales.append(_canal(g * .5, _bucle("inversor", "Variable_Trigger ( Speed_Inc_Past 0.1", "Variable_Trigger ( Speed_Dec_Past 0.1"),
+                              _curva("VolumeCurve", "SpeedControlled", ((0, .2), (1, 1), (6, .5), (9, 0)), .2)))
     vistas = "".join(f"\t\t\t{c} ()\n" for c in camaras)
     return (f"Tr_SMS (\n\tScalabiltyGroup ( 5\n\t\tActivation (\n{vistas}\t\t\tDistance ( {distancia} )\n\t\t)\n"
             f"\t\tDeactivation (\n{vistas}\t\t\tDistance ( {distancia + 50} )\n\t\t)\n"
             f"\t\tVolume ( 1 )\n\t\tStreams ( {len(canales)}\n{''.join(canales)}\t\t)\n\t)\n)\n")
 
 
-def generar(ident, carpeta, escribir, motor=True):
-    """Escribe los .wav y los tres .sms: exterior, pasajeros y cabina."""
+def generar(ident, carpeta, escribir, motor=True, clase="antiguo", copiar=None):
+    """Escribe los .wav (o los copia de otra carpeta) y los tres .sms: exterior, pasajeros y cabina."""
+    moderno = clase == "moderno"
     os.makedirs(carpeta, exist_ok=True)
-    for nombre, f in SONIDOS.items():
-        _wav(os.path.join(carpeta, f"sba_{nombre}.wav"), f())
-    escribir(os.path.join(carpeta, ident + "_ext.sms"), "x1", _sms(("ExternalCam",), .9, motor, 300))
-    escribir(os.path.join(carpeta, ident + "_int.sms"), "x1", _sms(("PassengerCam",), .6, motor, 60))
-    escribir(os.path.join(carpeta, ident + "_cab.sms"), "x1", _sms(("CabCam",), .6, motor, 60))
+    for nombre, f in (MODERNOS if moderno else SONIDOS).items():
+        previo = os.path.join(copiar, f"sba_{nombre}.wav") if copiar else ""
+        if copiar and copiar != carpeta and os.path.exists(previo):
+            shutil.copy2(previo, carpeta)
+        else:
+            _wav(os.path.join(carpeta, f"sba_{nombre}.wav"), f())
+    escribir(os.path.join(carpeta, ident + "_ext.sms"), "x1", _sms(("ExternalCam",), .9, motor, 300, moderno))
+    escribir(os.path.join(carpeta, ident + "_int.sms"), "x1", _sms(("PassengerCam",), .6, motor, 60, moderno))
+    escribir(os.path.join(carpeta, ident + "_cab.sms"), "x1", _sms(("CabCam",), .6, motor, 60, moderno))

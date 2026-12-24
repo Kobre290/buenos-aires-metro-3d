@@ -157,7 +157,7 @@ def _servicio(carpeta, d, r, paradas):
         hoja.append(f"{hora(t)}  {b['estacion']}")
         t = sale + (d.DAR_VUELTA if b["invierte"] else 0)   # el maquinista cambia de cabina
     escribir(os.path.join(carpeta, "SERVICES", r["id"] + ".srv"), "S0",
-             f"Service_Definition (\n\tSerial ( 1 )\n\tName ( \"{r['nombre']}\" )\n\tTrain_Config ( {d.FORMACION} )\n"
+             f"Service_Definition (\n\tSerial ( 1 )\n\tName ( \"{r['nombre']}\" )\n\tTrain_Config ( {r.get('formacion', d.FORMACION)} )\n"
              f"\tPathID ( {r['id']} )\n\tMaxWheelAcceleration ( 0.5 )\n\tEfficiency ( 0.9 )\n\tTimeTable (\n\t\tStartingSpeed ( 0 )\n\t)\n)\n")
     texto = "Para en todas las estaciones. F10 muestra la anterior, la próxima y la siguiente.\\n\\nLlegadas:\\n" + "\\n".join(hoja)
     minutos = -(-(t - d.SALIDA) // 60)

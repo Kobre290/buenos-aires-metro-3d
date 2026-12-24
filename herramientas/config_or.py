@@ -149,13 +149,13 @@ Engine ( {f['id']}
 """
 
 
-def generar(f, trainset, consists):
-    """trainset: carpeta del vehículo. consists: carpeta CONSISTS."""
+def generar(f, trainset, consists, primero=None):
+    """trainset: carpeta del vehículo. consists: carpeta CONSISTS. primero: de dónde copiar los .wav si ya se hicieron."""
     motor = f["simulacion"]["motor"]
     texto = _vagon(f) + (_motor(f) if motor else "")
     _escribir(os.path.join(trainset, f["id"] + (".eng" if motor else ".wag")), "D0", texto)
 
-    sonidos.generar(f["id"], os.path.join(trainset, "SOUND"), _escribir, bool(motor))
+    sonidos.generar(f["id"], os.path.join(trainset, "SOUND"), _escribir, bool(motor), f.get("sonido", "antiguo"), os.path.join(primero, "SOUND") if primero else None)
 
     if "cabina" in f.get("vistas", {}):
         _escribir(os.path.join(trainset, "CABVIEW3D", f["id"] + ".cvf"), "h0", _cvf())
@@ -170,15 +170,22 @@ def generar(f, trainset, consists):
 
     if "formacion" not in f:
         return
-    filas = []
-    for i, c in enumerate(f["formacion"]):
+    ident = f.get("consist", f["id"])
+    _formacion(f, ident, f["formacion"], consists)
+    if f.get("invertida"):   # el mismo tren con la otra cabina adelante
+        _formacion(f, f["invertida"], [{**c, "girado": not c.get("girado")} for c in f["formacion"][::-1]], consists)
+
+
+def _formacion(f, ident, coches, consists):
+    nombre, filas = f.get("nombre_tren", f["nombre"]), []
+    for i, c in enumerate(coches):
         clase = "Wagon" if c.get("remolque") else "Engine"
         giro = "\t\t\tFlip ( )\n" if c.get("girado") else ""
         filas.append(f"\t\t{clase} (\n{giro}\t\t\tUiD ( {i} )\n\t\t\t{clase}Data ( {c['vehiculo']} {c.get('carpeta', c['vehiculo'])} )\n\t\t)\n")
     vmax = f["simulacion"]["velocidad_max_kmh"] / 3.6
-    _escribir(os.path.join(consists, f["id"] + ".con"), "D0", f"""Train (
-	TrainCfg ( {f['id']}
-		Name ( "{f['nombre']}" )
+    _escribir(os.path.join(consists, ident + ".con"), "D0", f"""Train (
+	TrainCfg ( {ident}
+		Name ( "{nombre}" )
 		Serial ( 1 )
 		MaxVelocity ( {vmax:.3f} 1 )
 		NextWagonUID ( {len(filas)} )

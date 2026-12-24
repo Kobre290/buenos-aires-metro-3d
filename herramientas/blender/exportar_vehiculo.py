@@ -1,6 +1,6 @@
 """Se ejecuta dentro de Blender. Lo llama herramientas/construir.py.
 
-blender -b --factory-startup --python exportar_vehiculo.py -- <carpeta del vehículo> <carpeta de salida>
+blender -b --factory-startup --python exportar_vehiculo.py -- <carpeta del vehículo> <carpeta de salida> [ficha.json ya resuelta]
 """
 import json
 import os
@@ -13,7 +13,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sba import exportador, reglas, texturas  # noqa: E402
 
-origen, destino = sys.argv[sys.argv.index("--") + 1:]
+origen, destino, *resuelta = sys.argv[sys.argv.index("--") + 1:]
 
 
 def convertir(destino):
@@ -31,12 +31,14 @@ def convertir(destino):
 
 
 def main():
-    with open(os.path.join(origen, "ficha.json"), encoding="utf-8") as f:
+    with open(resuelta[0] if resuelta else os.path.join(origen, "ficha.json"), encoding="utf-8") as f:
         ficha = json.load(f)
-    blend = os.path.join(origen, "modelo", ficha["id"] + ".blend")
+    # Los coches de una formación comparten generador: su .blend y sus texturas quedan junto a la ficha resuelta.
+    blend = os.path.join(os.path.dirname(resuelta[0]) if "consist" in ficha else os.path.join(origen, "modelo"), ficha["id"] + ".blend")
     generador = os.path.join(origen, "modelo", "construir.py")
+    datos = {"FICHA": ficha, "CARPETA": origen, "TEXTURAS": blend[:-6] + "_texturas"}
     if os.path.exists(generador):
-        runpy.run_path(generador, init_globals={"FICHA": ficha, "CARPETA": origen}, run_name="__main__")
+        runpy.run_path(generador, init_globals=datos, run_name="__main__")
     else:
         exportador.cargar()
         bpy.ops.wm.open_mainfile(filepath=blend)
@@ -55,7 +57,7 @@ def main():
     if "cabina" in ficha.get("vistas", {}) and os.path.exists(generador):
         # Segunda pasada del generador: la vista del conductor es una forma aparte, con las palancas animadas.
         cabina = os.path.join(destino, "CABVIEW3D")
-        runpy.run_path(generador, init_globals={"FICHA": ficha, "CARPETA": origen, "CABINA": True}, run_name="__main__")
+        runpy.run_path(generador, init_globals={**datos, "CABINA": True}, run_name="__main__")
         bpy.context.scene.frame_set(0)
         exportador.exportar(os.path.join(cabina, ficha["id"] + ".s"))
         convertir(cabina)

@@ -48,7 +48,7 @@ $esMotor = [bool]$s.motor
 $cfg = "$dir\$Id" + $(if ($esMotor) { '.eng' } else { '.wag' })
 [void](New-Object Orts.Formats.Msts.ShapeDescriptorFile("$dir\$Id.sd"))
 Test-Regla $true "$Id.sd se lee"
-$con = New-Object Orts.Formats.Msts.ConsistFile("$Trains\CONSISTS\$Id.con")
+$con = New-Object Orts.Formats.Msts.ConsistFile("$Trains\CONSISTS\$(if ($datos.consist) { $datos.consist } else { $Id }).con")
 $coches = @($con.Train.TrainCfg.WagonList)
 Test-Regla ($coches.Count -eq @($datos.formacion).Count) "formación de $($coches.Count) coches"
 foreach ($c in $coches) {
