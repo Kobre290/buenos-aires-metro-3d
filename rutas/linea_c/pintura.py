@@ -3,6 +3,8 @@
 Siguen los colores y la disposición de las fotos, pero los ornamentos y los paisajes son inventados: no copian las obras.
 Todas las imágenes tienen la fila 0 abajo.
 """
+import os
+
 import numpy as np
 
 import definicion as linea
@@ -226,3 +228,16 @@ def pintar(pintor, est, estilo):
         vidrio *= (0.92 + 0.08 * np.sin(x / 40.0) * np.sin(y / 33.0))[..., None]
         vidrio[(x % 64 < 3) | (y % 128 < 4)] = (0.42, 0.45, 0.46)
         pintor._material("MVidrio", vidrio.astype(np.float32), emite=True, tope=256)
+
+
+HORNEADAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturas")
+EQUIPO = {"hormigon": "CBoveda", "balasto": "CBalasto", "piezas": os.path.join(os.path.dirname(HORNEADAS), "piezas.blend")}
+
+
+def materiales_tunel():
+    """Materiales del túnel y de sus piezas: imágenes horneadas en Blender desde texturas/texturas.blend."""
+    for nombre, png, tope, emite in (("CBoveda", "boveda", 1024, False), ("CBalasto", "balasto", 512, False), ("CAcero", "acero", 256, False),
+                                     ("CCable", "cable", 256, False), ("CCaja", "caja", 256, False)):
+        unity.MATERIALES[nombre] = {"color": [1.0, 1.0, 1.0, 1.0], "textura": os.path.join(HORNEADAS, png + ".png"), "mosaico": [1.0, 1.0],
+                                    "emision": None, "tope": tope}
+    unity.MATERIALES["CLuz"] = {"color": [1.0, 0.97, 0.88, 1.0], "textura": None, "mosaico": [1.0, 1.0], "emision": [1.0, 1.0, 1.0], "tope": 16}

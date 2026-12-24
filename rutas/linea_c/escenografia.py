@@ -1,6 +1,7 @@
 """Lista de formas a construir de la línea C. Se ejecuta dentro de Blender."""
 import definicion as d
 import estaciones
+import pintura
 from boveda import luz_boveda, tunel_abovedado
 from malla import iluminar
 from planta import en_eje
@@ -8,7 +9,8 @@ from tunel import envolvente, secciones, senal, telon, tunel, tuneles  # noqa: F
 
 
 def _abovedado(materiales, v1, v2, s0, s1, plano):
-    m, ancla = tunel_abovedado(v1, v2, s0, s1, plano)
+    pintura.materiales_tunel()
+    m, ancla = tunel_abovedado(v1, v2, s0, s1, plano, pintura.EQUIPO)
     return iluminar([m.fin("Tunel")], materiales, luz_boveda), ancla
 
 
@@ -30,7 +32,7 @@ def formas(v1, v2):
             for i in range(partes):
                 s0, s1 = c0 + (c1 - c0) * i / partes, c0 + (c1 - c0) * (i + 1) / partes
                 if plano:
-                    f = lambda m, a=a, b=b, s0=s0, s1=s1: tunel(m, a, b, s0, s1, libres)
+                    f = lambda m, a=a, b=b, s0=s0, s1=s1: (pintura.materiales_tunel(), tunel(m, a, b, s0, s1, libres, equipo=pintura.EQUIPO))[1]
                 else:
                     union = 0 if i == 0 and c0 > p else 1 if i == partes - 1 and c1 < q else None
                     f = lambda m, a=a, b=b, s0=s0, s1=s1, u=union: _abovedado(m, a, b, s0, s1, u)

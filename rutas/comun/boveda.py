@@ -4,6 +4,7 @@ Un perfil es una lista de puntos (x, z) de izquierda a derecha con el contorno s
 """
 import math
 
+import piezas
 from malla import RIEL, Malla
 from mathutils import Vector
 from tunel import HOLGURA, SUELO, TECHO, marcos
@@ -66,11 +67,18 @@ def luz_boveda(centro, n, material):
     return 0.5 if n.z > 0.5 else 0.75 - 0.2 * max(0.0, -n.z)
 
 
-def tunel_abovedado(via1, via2, desde, hasta, plano=None):
-    """Un trozo de túnel. plano: extremo (0 comienzo, 1 final) donde sigue un túnel de techo plano. Devuelve (malla, ancla)."""
+def tunel_abovedado(via1, via2, desde, hasta, plano=None, equipo=None):
+    """Un trozo de túnel. plano: extremo (0 comienzo, 1 final) donde sigue un túnel de techo plano. Devuelve (malla, ancla).
+
+    equipo: {"hormigon", "balasto", "piezas"}. Con él, la imagen del hormigón cubre medio perfil (v = 0 en el piso y 1 en la
+    clave, 5 m a lo largo) y las paredes llevan las piezas del .blend: ménsulas con cables, luminarias y cajas de empalme.
+    """
     f = marcos(via1, via2, desde, hasta)
     ancla = f[len(f) // 2]["medio"]
-    m, H = Malla(ancla), "TunnelConcrete"
+    m, H, BAL = Malla(ancla), "TunnelConcrete", "PdmBallast"
+    if equipo:
+        H, BAL = equipo["hormigon"], equipo["balasto"]
+        pieza = lambda nombre: piezas.cargar(equipo["piezas"], nombre)
     secciones = []
     for q in f:
         c, w = [(q["izq"][k] + q["der"][k]) / 2 for k in (0, 1)], math.dist(q["izq"], q["der"]) / 2
@@ -79,17 +87,31 @@ def tunel_abovedado(via1, via2, desde, hasta, plano=None):
         largo = [0.0]
         for a, b in zip(borde, borde[1:]):
             largo.append(largo[-1] + math.dist(a, b) / 2.5)
+        if equipo:   # de 0 en un piso a 1 en la clave y de vuelta a 0
+            largo = [1 - abs(2 * x / largo[-1] - 1) for x in largo]
         secciones.append((q, c, t, w, borde, largo))
     P = lambda s, x, z: (s[1][0] + s[2][0] * x, s[1][1] + s[2][1] * x, z)
     for i, (a, b) in enumerate(zip(secciones, secciones[1:])):
         u0, u1 = a[0]["s"] / 2.5, b[0]["s"] / 2.5
+        if equipo:
+            u0, u1 = a[0]["s"] / 5.0, b[0]["s"] / 5.0
         for j in range(len(a[4]) - 1):
             (xa, za), (ya, wa), (xb, zb), (yb, wb) = a[4][j], a[4][j + 1], b[4][j], b[4][j + 1]
             m.cara([P(b, xb, zb), P(b, yb, wb), P(a, ya, wa), P(a, xa, za)],
                    [(u1, b[5][j]), (u1, b[5][j + 1]), (u0, a[5][j + 1]), (u0, a[5][j])], H)
         m.cara([P(a, a[3], SUELO), P(b, b[3], SUELO), P(b, -b[3], SUELO), P(a, -a[3], SUELO)],
-               [(2 * a[3] / 2.5, u0), (2 * b[3] / 2.5, u1), (0, u1), (0, u0)], "PdmBallast")
-        for lado, base, rumbo in ((1, "izq", "rumbo"), (-1, "der", "rumbo2")):
+               [(2 * a[3] / 2.5, a[0]["s"] / 2.5), (2 * b[3] / 2.5, b[0]["s"] / 2.5), (0, b[0]["s"] / 2.5), (0, a[0]["s"] / 2.5)], BAL)
+        for lado, base, rumbo in ((1, "izq", "rumbo"), (-1, "der", "rumbo2")) if equipo else ():
+            pa, pb = a[0][base], b[0][base]
+            medio, h = [(pa[k] + pb[k]) / 2 for k in (0, 1)], math.atan2(pb[0] - pa[0], pb[1] - pa[1])
+            n = int(round(a[0]["s"] / 2.5))
+            piezas.poner(m, pieza("Mensula"), medio, h, lado < 0)   # entre dos anillos
+            piezas.poner(m, pieza("Cables"), medio, h, lado < 0, math.dist(pa, pb) / 2.5)
+            if n % 6 == (0 if lado > 0 else 3):   # una luminaria cada 15 m de cada lado, alternadas
+                piezas.poner(m, pieza("Luminaria"), medio, h, lado < 0)
+            if n % 20 == (10 if lado > 0 else 0):  # una caja de empalme cada 50 m
+                piezas.poner(m, pieza("Caja"), medio, h, lado < 0)
+        for lado, base, rumbo in ((1, "izq", "rumbo"), (-1, "der", "rumbo2")) if not equipo else ():
             medio = [(a[0][base][k] + b[0][base][k]) / 2 for k in (0, 1)]
             li = math.dist(a[0][base], b[0][base]) / 2 + 0.01
             for z, r in ((1.75, 0.030), (1.90, 0.024), (2.45, 0.034)):   # cables sobre las paredes

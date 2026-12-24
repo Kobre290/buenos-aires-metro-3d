@@ -7,6 +7,7 @@ import os
 
 import definicion as d
 import moderno
+import piezas
 from malla import RIEL, Malla, iluminar, luz_tunel
 from mathutils import Vector
 from planta import en_eje, proyectar, rango
@@ -31,18 +32,19 @@ def marcos(via1, via2, desde, hasta, paso=2.5):
     return filas
 
 
-def tunel(materiales, via1, via2, desde, hasta, sin_columnas=(), cierre=False, tabiques=(), muertas=(), fin_muertas=1):
+def tunel(materiales, via1, via2, desde, hasta, sin_columnas=(), cierre=False, tabiques=(), muertas=(), fin_muertas=1, equipo=None):
     """Un trozo de túnel de hormigón. Devuelve (objeto, ancla).
 
     via1 == via2: túnel de una sola vía. tabiques: extremos (0 comienzo, 1 final) donde se separa en dos simples.
     muertas: tramos con las dos vías de maniobras en el medio; fin_muertas dice de qué lado están los paragolpes.
+    equipo: {"hormigon", "balasto", "piezas"}, como en boveda.tunel_abovedado: las paredes llevan las piezas del .blend.
     """
     unity.cargar("build_textures.py")
     moderno.Pintor(os.path.join(materiales.carpeta, "propias"), unity.cargar("build_station.py")).generales() if muertas else None
     f = marcos(via1, via2, desde, hasta)
     ancla = f[len(f) // 2]["medio"]
     m = Malla(ancla)
-    H = "TunnelConcrete"
+    H, BAL = (equipo["hormigon"], equipo["balasto"]) if equipo else ("TunnelConcrete", "PdmBallast")
     dentro = lambda puntos, uvs, material: m.cara(puntos[::-1], uvs[::-1], material)  # la cara visible es la interior
     for a, b in zip(f, f[1:]):
         u0, u1 = a["s"] / 2.5, b["s"] / 2.5
@@ -51,7 +53,7 @@ def tunel(materiales, via1, via2, desde, hasta, sin_columnas=(), cierre=False, t
         an, bn = math.dist(a["izq"], a["der"]) / 2.5, math.dist(b["izq"], b["der"]) / 2.5
         dentro([P(a, "izq", SUELO), P(a, "izq", TECHO), P(b, "izq", TECHO), P(b, "izq", SUELO)], [(u0, v0), (u0, v1), (u1, v1), (u1, v0)], H)
         dentro([P(a, "der", SUELO), P(b, "der", SUELO), P(b, "der", TECHO), P(a, "der", TECHO)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], H)
-        dentro([P(a, "izq", SUELO), P(b, "izq", SUELO), P(b, "der", SUELO), P(a, "der", SUELO)], [(0, u0), (0, u1), (bn, u1), (an, u0)], "PdmBallast")
+        dentro([P(a, "izq", SUELO), P(b, "izq", SUELO), P(b, "der", SUELO), P(a, "der", SUELO)], [(0, u0), (0, u1), (bn, u1), (an, u0)], BAL)
         dentro([P(a, "izq", TECHO), P(a, "der", TECHO), P(b, "der", TECHO), P(b, "izq", TECHO)], [(0, u0), (an, u0), (bn, u1), (0, u1)], H)
         # Nervios, viga y columnas en el medio de cada vano.
         s = (a["s"] + b["s"]) / 2
@@ -69,7 +71,16 @@ def tunel(materiales, via1, via2, desde, hasta, sin_columnas=(), cierre=False, t
             for lado in (-1, 1):
                 m.caja(cen, hm, (lado * 0.11 - 0.012, lado * 0.11 + 0.012), (-0.10, 0.10), (SUELO, TECHO - 0.34), "TunnelSteel")
             m.caja(cen, hm, (-0.10, 0.10), (-0.012, 0.012), (SUELO, TECHO - 0.34), "TunnelSteel")
-        for z, r in ((0.94, 0.030), (1.05, 0.024), (1.62, 0.034)):  # cables sobre las paredes
+        if equipo:   # sobre la cara de los nervios: ménsulas con cables, luminarias y cajas de empalme
+            n = int(round(a["s"] / 2.5))
+            for lado, base, h, sale in ((1, izq, a["rumbo"], 0.10), (-1, der, a["rumbo2"], 0.14)):
+                c, sn = math.cos(h), math.sin(h)
+                lugar = (base[0] + lado * sale * c, base[1] - lado * sale * sn)
+                piezas.poner(m, piezas.cargar(equipo["piezas"], "Mensula"), lugar, h, lado < 0)
+                piezas.poner(m, piezas.cargar(equipo["piezas"], "Cables"), lugar, h, lado < 0, math.dist(a["izq"], b["izq"]) / 2.5)
+                if n % 6 == (0 if lado > 0 else 3):
+                    piezas.poner(m, piezas.cargar(equipo["piezas"], "Luminaria"), lugar, h, lado < 0)
+        for z, r in ((0.94, 0.030), (1.05, 0.024), (1.62, 0.034)) if not equipo else ():  # cables sobre las paredes
             li = math.dist(a["izq"], b["izq"]) / 2 + 0.01
             ld = math.dist(a["der"], b["der"]) / 2 + 0.01
             m.caja(izq, a["rumbo"], (0.12, 0.12 + 2 * r), (-li, li), (z + RIEL - r, z + RIEL + r), "TunnelCable")
@@ -86,7 +97,7 @@ def tunel(materiales, via1, via2, desde, hasta, sin_columnas=(), cierre=False, t
                 if not any(p <= s + sentido * 2.5 <= q for p, q in muertas for sentido in (fin_muertas,)):
                     m.caja(cen, hm, (r - 0.9, r + 0.9), (-0.1, 0.1), (0.30, 0.90), "MRojo")
                     m.caja(cen, hm, (r - 0.12, r + 0.12), (-0.08, 0.08), (SUELO, 0.30), "MZocalo")
-        if int(s / 2.5) % 6 == 0:  # una lámpara cada 15 m
+        if int(s / 2.5) % 6 == 0 and not equipo:  # una lámpara cada 15 m
             m.caja(der, a["rumbo2"], (-0.26, -0.16), (-0.32, 0.32), (2.16 + RIEL, 2.24 + RIEL), "StationLightGlass")
     if cierre:
         q = f[-1]
@@ -111,6 +122,13 @@ def tunel(materiales, via1, via2, desde, hasta, sin_columnas=(), cierre=False, t
             p = [q[lado][i] + (q[otro][i] - q[lado][i]) * k - ancla[i] for i in (0, 1)]
             esquinas += [Vector((*p, SUELO + 0.1)), Vector((*p, TECHO - 0.4))]
     m.en_corte(lambda c: [p for p in esquinas if (p - c).length < 14] or esquinas)
+    if equipo:   # la imagen del hormigón cubre medio perfil abovedado: las paredes toman su parte baja y el techo, la clave
+        capa, h = m.bm.loops.layers.uv["UVMap"], m.mats.index(H) if H in m.mats else -1
+        for cara in m.bm.faces:
+            if cara.material_index == h:
+                for l in cara.loops:
+                    v = 0.97 if cara.normal.z < -0.5 else min(0.97, (l.vert.co.z - SUELO) / (TECHO - SUELO) * 0.62)
+                    l[capa].uv = (l[capa].uv[0] * 0.5, v)
     o = m.fin("Tunel")
     materiales.aplicar(o, luz_tunel)
     return o, ancla
