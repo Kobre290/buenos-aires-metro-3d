@@ -6,7 +6,7 @@ Cada persona elige con qué nombre figura. Se agrega en la misma propuesta de ca
 
 | Nombre | Aporte |
 |---|---|
-| Kobre | Creación, línea A y La Brugeoise |
+| Kobre | Creación, líneas A y C, La Brugeoise y Nagoya 5000 |
 
 ## Trabajo de terceros
 
